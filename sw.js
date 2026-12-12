@@ -9,7 +9,7 @@
  */
 'use strict';
 
-var CACHE = 'scorecard-v3';
+var CACHE = 'scorecard-v4';
 var SHELL = [
   './',
   './index.html',

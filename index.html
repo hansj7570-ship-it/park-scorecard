@@ -347,7 +347,7 @@ table.vt tbody td{border-top:1px solid var(--line)}
   padding:0 4px;background:var(--paper);border:1px solid var(--line);white-space:nowrap}
 .recbtn button.danger{color:var(--red);border-color:var(--red)}
 .recbtn button.kakao{color:#3B1E1E;border-color:var(--gold-line);background:var(--gold-soft)}
-/* 기록 화면의 「받은 조 결과 파일」 — 카톡으로 받은 .json 을 모아 전체 등수로 */
+/* 기록 화면의 「받은 조 결과 파일」 — 카톡으로 받은 .txt·.json 을 모아 전체 등수로 */
 .collect{margin:2px 0 12px;padding:9px 10px 10px;border-radius:12px;
   background:var(--sheet-2);border:1px solid var(--line)}
 .empty{padding:28px 8px;text-align:center;color:var(--muted);font-size:13px;line-height:1.7}
@@ -876,12 +876,12 @@ table.vt tbody td{border-top:1px solid var(--line)}
       <div class="hint" id="recHint"></div>
       <div class="collect" id="recCollect">
         <div class="sect" style="margin-top:0">카톡으로 받은 조 결과 파일 <span style="font-weight:400">— 여러 조를 한 번에</span></div>
-        <div class="hint" style="padding:2px 0 8px">카톡에서 받은 결과 파일(.json)을 고르면 바로 전체 등수가 나와요.</div>
+        <div class="hint" style="padding:2px 0 8px">카톡에서 받은 결과 파일(.txt·.json)을 고르면 바로 전체 등수가 나와요.</div>
         <div class="cardtools" style="margin-top:0">
           <button class="tool" id="btnRecFiles" type="button">＋ 파일로 불러와 전체 집계</button>
           <button class="tool" id="btnRecRank" type="button">전체 집계</button>
         </div>
-        <input type="file" id="recFile" accept=".json,application/json" multiple hidden>
+        <input type="file" id="recFile" accept=".json,.txt,application/json,text/plain" multiple hidden>
       </div>
       <div id="recordList"></div>
     </div>
@@ -999,7 +999,7 @@ table.vt tbody td{border-top:1px solid var(--line)}
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>
       </button>
     </div>
-    <p class="vnote">「카톡으로 공유」를 누르면 이 라운드의 결과 파일(.json)이 카톡 대화방으로 넘어가요. 받은 사람이 「파일로 불러와 전체 집계」에서 그 파일을 고르면 함께 등수를 낼 수 있어요. 「파일로 저장」은 결과 파일을 파일로 남기는 길이에요.</p>
+    <p class="vnote">「카톡으로 공유」를 누르면 이 라운드의 결과 파일(.txt)이 카톡 대화방으로 넘어가요. 받은 사람이 「파일로 불러와 전체 집계」에서 그 파일을 고르면 함께 등수를 낼 수 있어요. 「파일로 저장」은 결과 파일(.json)을 폰에 남기는 길이에요.</p>
     <div class="sfoot">
       <button class="g" id="btnSavedFile" type="button">파일로 저장</button>
       <button class="p" id="btnSavedKakao" type="button">카톡으로 공유</button>
@@ -1024,7 +1024,7 @@ table.vt tbody td{border-top:1px solid var(--line)}
       <button class="tool" id="btnRankFiles" type="button">＋ 파일로 불러와 전체 집계</button>
       <button class="tool red" id="btnRankReset" type="button">모두 지우기</button>
     </div>
-    <input type="file" id="rankFile" accept=".json,application/json" multiple hidden>
+    <input type="file" id="rankFile" accept=".json,.txt,application/json,text/plain" multiple hidden>
     <div class="sect">전체 순위 <span style="font-weight:400">— 합계 적은 순</span></div>
     <div id="rankTable"></div>
     <div class="sfoot">
@@ -3605,7 +3605,7 @@ function applyDraw(){
 }
 
 /* =======================================================================
-   조별 결과 나누기 — 우리 조 결과를 .json 파일로 주고받고, 모아서 전체 순위
+   조별 결과 나누기 — 우리 조 결과를 .txt(보낼 때)·.json(저장할 때) 파일로 주고받고, 모아서 전체 순위
    앱도 서버도 거치지 않는다: 카톡으로 결과 파일을 주고받는 방식.
    ======================================================================= */
 var K_TEAMS='ps_teams';
@@ -3719,7 +3719,7 @@ function jsonTolerant(txt){
   try{ return JSON.parse(s); }catch(e){}
   try{ return JSON.parse(s.replace(/[\u0000-\u001f]+/g,'')); }catch(e2){ return null; }
 }
-/* 받은 파일의 글에서 조 결과를 모두 꺼낸다 — .json 하나, 또는 여러 조가 이어진 글
+/* 받은 파일의 글에서 조 결과를 모두 꺼낸다 — .txt·.json 하나, 또는 여러 조가 이어진 글
    (예전에 받아 둔 파일이 글과 섞여 있어도 중괄호 짝이 맞는 덩어리마다 읽어 본다) */
 function parseTeamText(txt){
   var out=[], s=String(txt||'');
@@ -3747,7 +3747,14 @@ function writeTeams(){
 
 /* ---------- 우리 조 결과 보내기 ---------- */
 var SHARE_TITLE='니어4050 파크골프 스코어표';
+/* 파일로 남길 때(「파일로 저장」)는 .json 그대로 — 예전 파일과도 그대로 맞물린다 */
 var TEAM_MIME='application/json';
+/* 카톡으로 보낼 때는 같은 JSON 내용을 .txt(text/plain)로 보낸다.
+   카톡은 .json 파일을 받지 않거나 조용히 무시하는 경우가 있고,
+   안드로이드 Chrome 의 공유 창도 application/json 이면 canShare 가 false 라
+   공유 창이 아예 안 열리고 다운로드로 빠져 버린다. .txt 는 둘 다 통과한다.
+   (받아서 불러오기는 .json·.txt 모두 읽는다 — 이름·종류만 다르고 내용은 같다) */
+var TEAM_MIME_TXT='text/plain';
 
 /* 조 한 줄 요약 — 구장·코스·사람·적은 타수 */
 function teamSummaryLine(t){
@@ -3781,10 +3788,15 @@ function teamFileName(t){
   var s='파크골프_조결과_'+((t.n||'').trim()?t.n+'_':'')+(t.venue||'')+'_'+t.courses.map(function(c){ return c.key; }).join('-')+'_'+t.date;
   return s.replace(/[\\/:*?"<>|\s]/g,'-')+'.json';
 }
+/* 카톡으로 보내는 이름 — 같은 내용을 .txt 로 (카톡·Chrome 공유 창이 확실히 받는다) */
+function teamShareFileName(t){
+  return String(teamFileName(t||teamFromRound(round, shareName))).replace(/\.json$/i,'')+'.txt';
+}
 function teamJsonOf(t){ return JSON.stringify(t||teamFromRound(round, shareName)); }
 
-/* .json 결과 파일을 폰에 저장 — 미니앱에서는 이 자리에서 폰의 공유 창(카톡 포함)이 열린다 */
-function saveTeamFile(t){
+/* .json 결과 파일을 폰에 저장 — 미니앱에서는 이 자리에서 폰의 공유 창(카톡 포함)이 열린다
+   quiet 를 주면 안내(toast) 없이 저장만 한다 (공유가 막힌 브라우저의 대비책으로 부를 때) */
+function saveTeamFile(t,quiet){
   try{
     var team=t||teamFromRound(round, shareName);
     var name=teamFileName(team);
@@ -3797,9 +3809,9 @@ function saveTeamFile(t){
       try{ document.body.removeChild(a); }catch(e){}
       try{ URL.revokeObjectURL(url); }catch(e){}
     },4000);
-    toast('조 결과 파일을 준비했어요 · '+name);
+    if(!quiet) toast('조 결과 파일을 준비했어요 · '+name);
     return true;
-  }catch(e){ toast('파일을 만들지 못했어요'); return false; }
+  }catch(e){ if(!quiet) toast('파일을 만들지 못했어요'); return false; }
 }
 /* 글을 base64 로 — APK 브릿지에 넘길 때 (한글도 그대로) */
 function b64Text(s){
@@ -3815,32 +3827,54 @@ function b64Text(s){
     return btoa(bin);
   }catch(e){ return ''; }
 }
-/* 카톡으로 공유 — 결과 파일(.json)을 공유 창에 실어 보낸다
+/* 카톡으로 공유 — 결과 파일을 공유 창에 실어 보낸다 (이름·종류만 .txt / text/plain)
    ① APK 는 AndroidBridge.shareFile(안드로이드 공유 창)
    ② 폰 브라우저·웹앱은 navigator.share({files})
-   ③ 둘 다 없으면 파일로 저장 (미니앱에서는 이 자리에서 폰의 공유 창이 열린다) */
+   ③ 둘 다 없거나 파일 공유를 막으면 파일로 저장 (미니앱에서는 이 자리에서 폰의 공유 창이 열린다) */
 function shareTeam(t){
   var team=t||teamFromRound(round, shareName);
-  var name=teamFileName(team), json=teamJsonOf(team), msg=shareMessageOf(team);
+  var name=teamShareFileName(team), json=teamJsonOf(team), msg=shareMessageOf(team);
   try{
     if(window.AndroidBridge&&typeof window.AndroidBridge.shareFile==='function'){
       var data=b64Text(json);
-      if(data){ window.AndroidBridge.shareFile(name,TEAM_MIME,data,msg); return 'android'; }
+      if(data){ window.AndroidBridge.shareFile(name,TEAM_MIME_TXT,data,msg); return 'android'; }
     }
   }catch(e){}
-  try{
-    if(typeof navigator!=='undefined'&&typeof navigator.share==='function'&&typeof File==='function'){
-      var f=new File([json],name,{type:TEAM_MIME});
-      var pack={files:[f],title:SHARE_TITLE,text:msg};
-      if(typeof navigator.canShare!=='function'||navigator.canShare(pack)){
-        var pr=navigator.share(pack);
-        if(pr&&typeof pr.catch==='function') pr.catch(function(){});
-        return 'share';
+  var nav=(typeof navigator!=='undefined')?navigator:null;
+  if(nav&&typeof nav.share==='function'){
+    var pack=null, can=true;
+    try{
+      if(typeof File==='function'){
+        var f=new File([json],name,{type:TEAM_MIME_TXT});
+        pack={files:[f],title:SHARE_TITLE,text:msg};
+        if(typeof nav.canShare==='function') can=!!nav.canShare(pack);
       }
+    }catch(e1){ pack=null; }
+    /* ① 결과 파일(.txt)을 실어 공유 — 카톡이 공유 창에 뜨는 길 */
+    if(pack&&can){
+      try{
+        var pr=nav.share(pack);
+        if(pr&&typeof pr.then==='function'){
+          pr.then(function(){},function(err){ shareFileFailed(team,err); });
+        }
+        return 'share';
+      }catch(e2){}
     }
-  }catch(e2){}
+    /* ② 파일 공유가 막힌 브라우저 — 글만 보내면 등수를 낼 수 없으니 파일로 저장하고 알린다 */
+    saveTeamFile(team,true);
+    toast('이 브라우저는 파일 공유를 막고 있어요 · 결과 파일을 저장했어요. 카톡에 파일로 붙여 보내 주세요');
+    return 'file';
+  }
   saveTeamFile(team);
   return 'file';
+}
+/* 공유 창이 파일을 거절했을 때 — 사용자가 닫은 것(AbortError)은 그냥 두고,
+   막힌 경우에는 결과 파일을 저장해 카톡에 붙일 수 있게 한다 */
+function shareFileFailed(team,err){
+  var n=(err&&err.name)||'';
+  if(n==='AbortError') return;
+  saveTeamFile(team||teamFromRound(round,shareName),true);
+  toast('공유 창을 열지 못했어요 · 결과 파일을 저장했으니 카톡에 파일로 붙여 보내 주세요');
 }
 /* 지금 라운드(또는 넘긴 라운드)를 카톡으로 — name 을 넘기지 않으면 조 이름은 shareName */
 function shareRoundNow(r,name){
@@ -3905,7 +3939,7 @@ function addRankTeams(list){
   else toast('불러올 조를 찾지 못했어요');
   return added;
 }
-/* 파일에서 불러오기 — 받은 .json 여러 개를 한 번에 (after 는 다 읽은 뒤 부른다) */
+/* 파일에서 불러오기 — 받은 .txt·.json 여러 개를 한 번에 (after 는 다 읽은 뒤 부른다) */
 function addRankFiles(files,after){
   if(!files||!files.length) return 0;
   var list=[], left=files.length;
@@ -3933,7 +3967,7 @@ function addRankFiles(files,after){
   }
   return files.length;
 }
-/* 기록 화면의 「＋ 파일로 불러와 전체 집계」 — .json 여러 개를 읽어 바로 집계 시트로 */
+/* 기록 화면의 「＋ 파일로 불러와 전체 집계」 — .txt·.json 여러 개를 읽어 바로 집계 시트로 */
 function collectFilesFromRecords(files){
   if(!files||!files.length) return 0;
   var st=readTeams();
@@ -4048,7 +4082,7 @@ function renderRankTable(){
   if(!box) return;
   var d=rankRows();
   if(!d.rows.length){
-    box.innerHTML='<p class="ranknone">순위를 낼 조가 없어요.<br>카톡으로 받은 조 결과 파일(.json)을 「파일로 불러와 전체 집계」로 골라 보세요.</p>';
+    box.innerHTML='<p class="ranknone">순위를 낼 조가 없어요.<br>카톡으로 받은 조 결과 파일(.txt·.json)을 「파일로 불러와 전체 집계」로 골라 보세요.</p>';
     return;
   }
   var h='<table class="ranktable"><thead><tr><th>등</th><th style="text-align:left">이름</th><th>조</th>';
@@ -4758,6 +4792,7 @@ window.__ps={
   teamSanitize:sanitizeTeam,
   teamStats:teamStats,
   teamFileName:teamFileName,
+  teamShareFileName:teamShareFileName,
   teamJson:teamJsonOf,
   rankRows:rankRows,
   rankState:function(){ return {mine:rank.mine, teams:rank.teams.map(function(t){ return teamKey(t); })}; },
@@ -4769,6 +4804,7 @@ window.__ps={
   openRank:openRank,
   closeRank:closeRank,
   shareFile:saveTeamFile,
+  shareFailed:shareFileFailed,
   shareText:shareMessageOf,
   teamSummary:teamSummaryLine,
   shareTeam:shareTeam,
