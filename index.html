@@ -3829,9 +3829,11 @@ function b64Text(s){
     return btoa(bin);
   }catch(e){ return ''; }
 }
-/* 카톡으로 공유 — 결과 파일을 공유 창에 실어 보낸다 (이름·종류만 .txt / text/plain)
+/* 카톡으로 공유 — 결과 파일 하나만 공유 창에 실어 보낸다 (이름·종류만 .txt / text/plain)
    ① APK 는 AndroidBridge.shareFile(안드로이드 공유 창)
-   ② 폰 브라우저·웹앱은 navigator.share({files})
+   ② 폰 브라우저·웹앱은 navigator.share({files:[f]})
+      — title·text 를 함께 실으면 카톡이 텍스트 공유로 오인해 파일을 버리고 글만 보낸다.
+        그래서 공유 자료에는 files 만 넣는다.
    ③ 둘 다 없거나 파일 공유를 막으면 보낼 .txt 파일을 준비 (미니앱에서는 이 자리에서 폰의 공유 창이 열린다) */
 function shareTeam(t){
   var team=t||teamFromRound(round, shareName);
@@ -3848,7 +3850,8 @@ function shareTeam(t){
     try{
       if(typeof File==='function'){
         var f=new File([json],name,{type:TEAM_MIME_TXT});
-        pack={files:[f],title:SHARE_TITLE,text:msg};
+        /* 카톡(Android)은 title·text 가 함께 오면 텍스트 공유로 보고 파일을 버린다 — 오직 files 만 */
+        pack={files:[f]};
         if(typeof nav.canShare==='function') can=!!nav.canShare(pack);
       }
     }catch(e1){ pack=null; }
