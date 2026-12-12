@@ -430,6 +430,14 @@ table.vt tbody td{border-top:1px solid var(--line)}
   background:var(--sheet-2);border:1px solid var(--line);
   font-family:var(--f-num);font-size:11px;line-height:1.5;word-break:break-all;color:var(--ink)
 }
+/* 공유 창이 없는 화면(미니앱)에서 — 보낼 글 전체를 그대로 길게 눌러 복사하게 */
+.sharemsg{
+  margin:6px 0 0;padding:8px 9px;border-radius:10px;
+  background:var(--sheet-2);border:1px solid var(--line);
+  font-size:11.5px;line-height:1.55;color:var(--ink);
+  white-space:pre-wrap;word-break:break-all;max-height:130px;overflow:auto;
+  -webkit-user-select:text;user-select:text
+}
 .teamlist{display:flex;flex-direction:column;gap:5px;margin-top:6px}
 .teamrow{
   display:flex;align-items:center;gap:7px;min-width:0;padding:5px 6px 5px 9px;border-radius:9px;
@@ -1010,6 +1018,7 @@ table.vt tbody td{border-top:1px solid var(--line)}
       </button>
     </div>
     <p class="vnote" id="shareSummary" style="margin-top:6px">이번 라운드 내용이에요.</p>
+    <p class="sharemsg" id="shareMsg" hidden></p>
     <textarea class="codebox" id="shareCode" readonly aria-label="공유 코드"></textarea>
     <p class="vnote">이 코드를 그대로 단톡방에 붙여넣으면, 다른 조가 「전체 집계」에서 불러와 같이 순위를 낼 수 있어요. 복사가 안 되면 코드를 길게 눌러 복사하세요.</p>
     <div class="sfoot three">
@@ -3804,8 +3813,9 @@ function teamSummaryLine(t){
     t.courses.map(function(c){ return c.key; }).join('·')+'코스 · '+fmtShort(t.date)+' · '+
     t.players.map(function(p){ return p.name; }).join(', ')+' · 적은 타수 '+holes+'개';
 }
-/* 어떤 조든 그 코드·요약을 공유 시트에 띄운다 — 저장된 기록·공유 실패 때도 같은 시트 */
-function openShareWith(t){
+/* 어떤 조든 그 코드·요약을 공유 시트에 띄운다 — 저장된 기록·공유 실패 때도 같은 시트
+   showText 를 주면 보낼 글 전체를 길게 눌러 복사할 수 있게 함께 보여 준다(공유 창이 없는 화면). */
+function openShareWith(t,showText){
   if(!t) return false;
   shareTeamNow=t;
   var nmEl=$('shareTeamName');
@@ -3814,6 +3824,11 @@ function openShareWith(t){
   if(cdEl) cdEl.value=teamCodeOf(t);
   var smEl=$('shareSummary');
   if(smEl) smEl.textContent=teamSummaryLine(t);
+  var msgEl=$('shareMsg');
+  if(msgEl){
+    if(showText){ msgEl.textContent=shareMessageOf(t); msgEl.hidden=false; }
+    else{ msgEl.textContent=''; msgEl.hidden=true; }
+  }
   var s=$('shareSheet');
   if(s) s.hidden=false;
   return true;
@@ -3892,27 +3907,31 @@ function shareMessageOf(t){
   lines.push(teamCodeOf(t));
   return lines.join('\n');
 }
-/* 클립보드에 담기 — 앱·웹앱·브라우저 어디서든 (안 되면 false) */
+/* 클립보드에 담기 — 앱·웹앱·브라우저 어디서든 (안 되면 false)
+   미니앱 화면(안드로이드)에는 navigator.clipboard 가 없거나 아무 일도 하지 않으므로,
+   화면 안에서 바로 되는 execCommand 복사를 먼저 시도하고 그다음 브라우저 클립보드를 쓴다. */
 function copyText(txt){
   var s=String(txt||''), done=false;
   try{
-    if(typeof navigator!=='undefined'&&navigator.clipboard&&navigator.clipboard.writeText){
-      navigator.clipboard.writeText(s); done=true;
-    }
+    var ta=document.createElement('textarea');
+    ta.value=s; ta.setAttribute('readonly','');
+    ta.style.position='fixed'; ta.style.left='-9999px'; ta.style.opacity='0';
+    document.body.appendChild(ta);
+    if(ta.focus) ta.focus();
+    if(ta.select) ta.select();
+    if(ta.setSelectionRange) ta.setSelectionRange(0,s.length);
+    done=!!(document.execCommand&&document.execCommand('copy'));
+    if(ta.parentNode) ta.parentNode.removeChild(ta);
   }catch(e){ done=false; }
-  if(!done){
-    try{
-      var ta=document.createElement('textarea');
-      ta.value=s; ta.setAttribute('readonly','');
-      ta.style.position='fixed'; ta.style.left='-9999px'; ta.style.opacity='0';
-      document.body.appendChild(ta);
-      if(ta.select) ta.select();
-      if(ta.setSelectionRange) ta.setSelectionRange(0,s.length);
-      done=!!(document.execCommand&&document.execCommand('copy'));
-      if(ta.parentNode) ta.parentNode.removeChild(ta);
-    }catch(e2){ done=false; }
-  }
-  return done;
+  if(done) return true;
+  try{
+    if(typeof navigator!=='undefined'&&navigator.clipboard&&navigator.clipboard.writeText){
+      var pr=navigator.clipboard.writeText(s);
+      if(pr&&typeof pr.catch==='function') pr.catch(function(){});
+      return true;
+    }
+  }catch(e2){}
+  return false;
 }
 /* 공유 창 열기 — ① APK 는 안드로이드 공유(카톡 포함) ② 폰 브라우저·웹앱은 navigator.share ③ 없으면 복사 */
 function shareTeam(t){
@@ -3932,7 +3951,7 @@ function shareTeam(t){
   }catch(e2){}
   var copied=copyText(msg);
   toast(copied?'공유 창이 없어 글과 코드를 복사했어요 · 카톡에 붙여넣으세요'
-             :'카톡에 붙여넣을 수 있게 코드를 길게 눌러 복사해 주세요',3200);
+             :'보낼 글을 아래에 두었어요 · 길게 눌러 복사해 카톡에 붙여넣으세요',3200);
   return copied?'copy':'manual';
 }
 /* 지금 라운드(또는 넘긴 라운드)를 카톡으로 — name 을 넘기지 않으면 조 이름은 shareName */
@@ -3958,8 +3977,8 @@ function shareSavedRound(){
   var t=teamFromRound(r, shareName);
   var via=shareTeam(t);
   closeSavedShare();
-  /* 공유 창도 클립보드도 없으면 코드 시트를 띄워 길게 눌러 복사하게 한다 */
-  if(via==='manual') openShareWith(t);
+  /* 공유 창도 클립보드도 없으면 보낼 글 전체를 띄워 길게 눌러 복사하게 한다 */
+  if(via==='manual') openShareWith(t,true);
   return via;
 }
 /* 결과 공유 시트의 「카톡으로 공유」 */
@@ -4748,7 +4767,7 @@ function bind(){
       try{
         var krec=normalize(JSON.parse(kraw));
         var kt=teamFromRound(krec, shareName);
-        if(shareTeam(kt)==='manual') openShareWith(kt);
+        if(shareTeam(kt)==='manual') openShareWith(kt,true);
       }
       catch(err){ toast('기록을 읽지 못했어요'); }
       return;
