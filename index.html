@@ -3949,8 +3949,10 @@ function shareTeam(t){
       return 'share';
     }
   }catch(e2){}
+  /* 공유 창이 없는 화면 — 복사를 시도하고, 실패해도 길게 눌러 복사할 수 있게 글을 띄운다 */
   var copied=copyText(msg);
-  toast(copied?'공유 창이 없어 글과 코드를 복사했어요 · 카톡에 붙여넣으세요'
+  openShareWith(t,true);
+  toast(copied?'공유 창이 없어 글을 복사했어요 · 아래 글을 길게 눌러도 복사할 수 있어요'
              :'보낼 글을 아래에 두었어요 · 길게 눌러 복사해 카톡에 붙여넣으세요',3200);
   return copied?'copy':'manual';
 }
@@ -3975,11 +3977,8 @@ function closeSavedShare(){ var s=$('savedSheet'); if(s) s.hidden=true; savedFor
 function shareSavedRound(){
   var r=savedFor||round;
   var t=teamFromRound(r, shareName);
-  var via=shareTeam(t);
-  closeSavedShare();
-  /* 공유 창도 클립보드도 없으면 보낼 글 전체를 띄워 길게 눌러 복사하게 한다 */
-  if(via==='manual') openShareWith(t,true);
-  return via;
+  closeSavedShare();   /* 먼저 닫아야 공유·코드 시트가 그 위에 뜸 */
+  return shareTeam(t);
 }
 /* 결과 공유 시트의 「카톡으로 공유」 */
 function shareFromShareSheet(){
@@ -4764,11 +4763,7 @@ function bind(){
       var kid=kk.getAttribute('data-reckakao');
       var kraw=storeGet(K_REC+kid);
       if(!kraw){ toast('기록을 찾을 수 없어요'); return; }
-      try{
-        var krec=normalize(JSON.parse(kraw));
-        var kt=teamFromRound(krec, shareName);
-        if(shareTeam(kt)==='manual') openShareWith(kt,true);
-      }
+      try{ shareTeam(teamFromRound(normalize(JSON.parse(kraw)), shareName)); }
       catch(err){ toast('기록을 읽지 못했어요'); }
       return;
     }
