@@ -3983,7 +3983,8 @@ function shareSavedRound(){
 /* 결과 공유 시트의 「카톡으로 공유」 */
 function shareFromShareSheet(){
   var via=shareTeam(shareTeamNow||teamFromRound(round, shareName));
-  if(via!=='manual') closeShare();
+  /* 공유 창이 열렸을 때만 닫는다 — 복사·안내로 끝났으면 글을 볼 수 있게 열어 둔다 */
+  if(via==='android'||via==='share') closeShare();
   return via;
 }
 
