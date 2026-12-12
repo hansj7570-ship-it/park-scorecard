@@ -342,10 +342,15 @@ table.vt tbody td{border-top:1px solid var(--line)}
 .recm{margin-left:auto;font-family:var(--f-num);font-size:11.5px;color:var(--gold);letter-spacing:.06em}
 .recl{display:flex;flex-wrap:wrap;gap:5px 12px;font-size:12.5px;color:var(--muted);margin-bottom:8px}
 .recl b{font-family:var(--f-num);font-size:14px;color:var(--ink);font-weight:600}
-.recbtn{display:flex;gap:6px}
-.recbtn button{flex:1 1 0;height:36px;border-radius:9px;font-size:12.5px;font-weight:600;
-  background:var(--paper);border:1px solid var(--line)}
+.recbtn{display:flex;flex-wrap:wrap;gap:6px}
+.recbtn button{flex:1 1 0;min-width:0;height:36px;border-radius:9px;font-size:12px;font-weight:600;
+  padding:0 4px;background:var(--paper);border:1px solid var(--line);white-space:nowrap}
 .recbtn button.danger{color:var(--red);border-color:var(--red)}
+.recbtn button.kakao{color:#3B1E1E;border-color:var(--gold-line);background:var(--gold-soft)}
+/* 기록 화면의 「받은 결과 취합」 — 카톡으로 받은 조 코드를 여기에 모아 전체 등수로 */
+.collect{margin:2px 0 12px;padding:9px 10px 10px;border-radius:12px;
+  background:var(--sheet-2);border:1px solid var(--line)}
+.collect .codebox{min-height:66px;background:var(--sheet)}
 .empty{padding:28px 8px;text-align:center;color:var(--muted);font-size:13px;line-height:1.7}
 
 /* ---------- sheet ---------- */
@@ -511,6 +516,7 @@ table.vt tbody td{border-top:1px solid var(--line)}
 .sfoot button{flex:1 1 0;height:46px;border-radius:11px;font-size:14.5px;font-weight:700}
 .sfoot .g{background:var(--paper);border:1px solid var(--line)}
 .sfoot .p{background:var(--green);color:#FFFDF4}
+.sfoot.three button{font-size:12.5px;padding:0 4px;white-space:nowrap}
 .popt{
   flex:1 1 0;min-width:0;height:62px;border-radius:12px;
   background:var(--sheet-2);border:1.5px solid var(--line);
@@ -878,6 +884,16 @@ table.vt tbody td{border-top:1px solid var(--line)}
         <button class="g" id="btnNewRound">새 라운드</button>
       </div>
       <div class="hint" id="recHint"></div>
+      <div class="collect" id="recCollect">
+        <div class="sect" style="margin-top:0">카톡으로 받은 조 결과 취합 <span style="font-weight:400">— 여러 조를 한 번에</span></div>
+        <textarea class="codebox" id="recPaste" placeholder="NEAR4050:{...} — 여러 조를 줄로 나눠 붙여넣어도 돼요"></textarea>
+        <div class="cardtools" style="margin-top:6px">
+          <button class="tool" id="btnRecCollect" type="button">＋ 취합해서 전체 등수</button>
+          <button class="tool" id="btnRecFiles" type="button">＋ 파일에서</button>
+          <button class="tool" id="btnRecRank" type="button">전체 집계 열기</button>
+        </div>
+        <input type="file" id="recFile" accept=".json,application/json" multiple hidden>
+      </div>
       <div id="recordList"></div>
     </div>
   </section>
@@ -996,9 +1012,28 @@ table.vt tbody td{border-top:1px solid var(--line)}
     <p class="vnote" id="shareSummary" style="margin-top:6px">이번 라운드 내용이에요.</p>
     <textarea class="codebox" id="shareCode" readonly aria-label="공유 코드"></textarea>
     <p class="vnote">이 코드를 그대로 단톡방에 붙여넣으면, 다른 조가 「전체 집계」에서 불러와 같이 순위를 낼 수 있어요. 복사가 안 되면 코드를 길게 눌러 복사하세요.</p>
-    <div class="sfoot">
+    <div class="sfoot three">
       <button class="g" id="btnShareFile" type="button">파일로 저장</button>
-      <button class="p" id="btnShareCopy" type="button">코드 복사</button>
+      <button class="g" id="btnShareCopy" type="button">코드 복사</button>
+      <button class="p" id="btnShareKakao" type="button">카톡으로 공유</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SAVED SHEET (기록 저장 직후 — 카톡으로 바로 공유) ============ -->
+<div class="sheet" id="savedSheet" hidden>
+  <div class="veil" data-svclose="1"></div>
+  <div class="sbody">
+    <div class="shd">
+      <span class="k">SAVED</span>
+      <span class="t">기록에 저장했어요</span>
+      <button class="x" data-svclose="1" aria-label="닫기">✕</button>
+    </div>
+    <p class="vnote" id="savedSummary" style="margin-top:2px">이번 라운드요.</p>
+    <p class="vnote">「카톡으로 공유」를 누르면 이 라운드의 타수와 코드가 담긴 글이 카톡 대화방으로 바로 넘어가요. 받은 사람이 「전체 집계」에 그대로 붙여넣으면 함께 등수를 낼 수 있어요.</p>
+    <div class="sfoot">
+      <button class="g" data-svclose="1">닫기</button>
+      <button class="p" id="btnSavedKakao" type="button">카톡으로 공유</button>
     </div>
   </div>
 </div>
@@ -2378,6 +2413,9 @@ function saveRound(){
   saveCurrent();
   renderRecords();
   toast('기록에 저장했어요 · '+fmtShort(round.date)+' '+round.venueName);
+  /* 저장하자마자 단톡방으로 보낼 수 있게 — 저장 완료 시트에 「카톡으로 공유」 */
+  openSavedShare(round);
+  return true;
 }
 function loadRound(id){
   var raw=storeGet(K_REC+id);
@@ -2484,6 +2522,7 @@ function renderRecords(){
       if(loadQ) html+='<div class="hint" style="padding:0 0 6px">한 번 더 누르면 지금 입력 중인 라운드가 이 기록으로 바뀝니다.</div>';
       html+='<div class="recbtn">';
       html+='<button data-load="'+esc(r.id)+'">'+(loadQ?'한 번 더 누르기':'불러오기')+'</button>';
+      html+='<button class="kakao" data-reckakao="'+esc(r.id)+'" aria-label="'+esc(r.venueName)+' 라운드를 카톡으로 공유">카톡 공유</button>';
       html+='<button data-recpng="'+esc(r.id)+'">이미지</button>';
       html+='<button class="danger" data-del="'+esc(r.id)+'">'+(delQ?'정말 삭제?':'삭제')+'</button>';
       html+='</div></div>';
@@ -3677,15 +3716,46 @@ function sanitizeTeam(o){
     courses:courses, players:players};
 }
 
-/* 붙여넣은 글에서 조를 모두 꺼낸다 — NEAR4050: 코드 여러 개, 또는 JSON 그대로 */
+/* 글에서 중괄호 짝이 맞는 JSON 덩어리들을 꺼낸다 (문자열 안의 중괄호는 건너뜀) */
+function jsonChunks(s){
+  var found=[], i=0;
+  while(i<s.length){
+    var at=s.indexOf('{',i);
+    if(at<0) break;
+    var depth=0, end=-1, inStr=false, escd=false;
+    for(var j=at;j<s.length;j++){
+      var ch=s.charAt(j);
+      if(inStr){ if(escd) escd=false; else if(ch==='\\') escd=true; else if(ch==='"') inStr=false; }
+      else if(ch==='"') inStr=true;
+      else if(ch==='{') depth++;
+      else if(ch==='}'){ depth--; if(depth===0){ end=j; break; } }
+    }
+    if(end<0) break;
+    found.push(s.slice(at,end+1));
+    i=end+1;
+  }
+  return found;
+}
+/* JSON 읽기 — 카톡에서 줄이 바뀌어도(줄바꿈·제어문자가 섞여도) 읽어 본다 */
+function jsonTolerant(txt){
+  var s=String(txt||'');
+  try{ return JSON.parse(s); }catch(e){}
+  try{ return JSON.parse(s.replace(/[\u0000-\u001f]+/g,'')); }catch(e2){ return null; }
+}
+/* 붙여넣은 글에서 조를 모두 꺼낸다 — NEAR4050: 코드 여러 개(줄바꿈·앞뒤 인사말), 또는 JSON 그대로 */
 function parseTeamText(txt){
   var out=[], s=String(txt||'');
   if(!s.trim()) return out;
   var parts=[], i=0;
   while(true){
-    var at=s.indexOf(TEAM_PREFIX,i);
+    var at=s.indexOf('NEAR4050',i);
     if(at<0) break;
-    var st=at+TEAM_PREFIX.length, depth=0, end=-1, inStr=false, escd=false;
+    var after=at+'NEAR4050'.length;
+    while(after<s.length&&/\s/.test(s.charAt(after))) after++;   /* 「NEAR4050 :{」도 받아 준다 */
+    if(s.charAt(after)!==':'){ i=after; continue; }
+    var st=after+1;
+    while(st<s.length&&/\s/.test(s.charAt(st))) st++;
+    var depth=0, end=-1, inStr=false, escd=false;
     for(var j=st;j<s.length;j++){
       var ch=s.charAt(j);
       if(inStr){ if(escd) escd=false; else if(ch==='\\') escd=true; else if(ch==='"') inStr=false; }
@@ -3697,11 +3767,10 @@ function parseTeamText(txt){
     parts.push(s.slice(st,end+1));
     i=end+1;
   }
-  if(!parts.length&&s.replace(/\s+/g,'').charAt(0)==='{') parts.push(s);
+  /* 코드 표시 없이 .json 내용만 여러 개 붙여넣은 경우 */
+  if(!parts.length) parts=jsonChunks(s);
   for(var q=0;q<parts.length;q++){
-    var obj=null;
-    try{ obj=JSON.parse(parts[q]); }catch(e){ obj=null; }
-    var t=obj?sanitizeTeam(obj):null;
+    var t=sanitizeTeam(jsonTolerant(parts[q]));
     if(t) out.push(t);
   }
   return out;
@@ -3780,6 +3849,108 @@ function saveShareFile(){
   }catch(e){ toast('파일을 만들지 못했어요'); return false; }
 }
 
+/* ---------- 카톡으로 공유 (기록 저장 직후 · 기록 목록 · 결과 공유 시트) ----------
+   글 한 덩어리로 보낸다: 읽기 쉬운 요약 + NEAR4050 코드. 받은 사람은 그 글을
+   그대로 「전체 집계」에 붙여넣으면 되므로 카톡에서 복사만 하면 된다. */
+var SHARE_TITLE='니어4050 파크골프 스코어표';
+
+function teamTotalsText(t){
+  var st=teamStats(t), out=[];
+  for(var i=0;i<st.length;i++){
+    var p=st[i];
+    out.push(String(p.name||'')+' '+(p.holes?p.total+'타':'-'));
+  }
+  return out.join(' · ');
+}
+function shareMessageOf(t){
+  t=t||teamFromRound(round, shareName);
+  var cols=t.courses.map(function(c){ return c.key; }).join('·');
+  var lines=[];
+  lines.push('[니어4050 파크골프] '+((t.n||'').trim()?t.n+' · ':'')+(t.venue||'')+' '+cols+'코스 · '+fmtShort(t.date));
+  var tot=teamTotalsText(t);
+  if(tot) lines.push(tot);
+  lines.push('');
+  lines.push('아래 코드를 「전체 집계」에 붙여넣으면 함께 등수를 낼 수 있어요.');
+  lines.push(teamCodeOf(t));
+  return lines.join('\n');
+}
+/* 클립보드에 담기 — 앱·웹앱·브라우저 어디서든 (안 되면 false) */
+function copyText(txt){
+  var s=String(txt||''), done=false;
+  try{
+    if(typeof navigator!=='undefined'&&navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(s); done=true;
+    }
+  }catch(e){ done=false; }
+  if(!done){
+    try{
+      var ta=document.createElement('textarea');
+      ta.value=s; ta.setAttribute('readonly','');
+      ta.style.position='fixed'; ta.style.left='-9999px'; ta.style.opacity='0';
+      document.body.appendChild(ta);
+      if(ta.select) ta.select();
+      if(ta.setSelectionRange) ta.setSelectionRange(0,s.length);
+      done=!!(document.execCommand&&document.execCommand('copy'));
+      if(ta.parentNode) ta.parentNode.removeChild(ta);
+    }catch(e2){ done=false; }
+  }
+  return done;
+}
+/* 공유 창 열기 — ① APK 는 안드로이드 공유(카톡 포함) ② 폰 브라우저·웹앱은 navigator.share ③ 없으면 복사 */
+function shareTeam(t){
+  var msg=shareMessageOf(t);
+  try{
+    if(window.AndroidBridge&&typeof window.AndroidBridge.shareText==='function'){
+      window.AndroidBridge.shareText(SHARE_TITLE,msg);
+      return 'android';
+    }
+  }catch(e){}
+  try{
+    if(typeof navigator!=='undefined'&&typeof navigator.share==='function'){
+      var pr=navigator.share({title:SHARE_TITLE,text:msg});
+      if(pr&&typeof pr.catch==='function') pr.catch(function(){});
+      return 'share';
+    }
+  }catch(e2){}
+  var copied=copyText(msg);
+  toast(copied?'공유 창이 없어 글과 코드를 복사했어요 · 카톡에 붙여넣으세요'
+             :'카톡에 붙여넣을 수 있게 코드를 길게 눌러 복사해 주세요',3200);
+  return copied?'copy':'manual';
+}
+/* 지금 라운드(또는 넘긴 라운드)를 카톡으로 — name 을 넘기지 않으면 조 이름은 shareName */
+function shareRoundNow(r,name){
+  return shareTeam(teamFromRound(r||round, name===undefined?shareName:name));
+}
+
+/* ---------- 저장 직후 시트 ---------- */
+var savedFor=null;
+function openSavedShare(r){
+  savedFor=r||round;
+  if(!savedFor) return false;
+  var t=teamFromRound(savedFor, shareName);
+  var st=teamStats(t), n=0;
+  for(var i=0;i<st.length;i++) n+=st[i].holes;
+  var el=$('savedSummary');
+  if(el) el.textContent=teamShort(t)+' · '+t.venue+' '+t.courses.map(function(c){ return c.key; }).join('·')+'코스 · '+
+    fmtShort(t.date)+' · '+t.players.length+'명 · 적은 타수 '+n+'개';
+  var s=$('savedSheet');
+  if(s) s.hidden=false;
+  return true;
+}
+function closeSavedShare(){ var s=$('savedSheet'); if(s) s.hidden=true; savedFor=null; }
+function shareSavedRound(){
+  var r=savedFor||round;
+  var via=shareTeam(teamFromRound(r, shareName));
+  if(via!=='manual') closeSavedShare();
+  return via;
+}
+/* 결과 공유 시트의 「카톡으로 공유」 */
+function shareFromShareSheet(){
+  var via=shareRoundNow(round);
+  if(via!=='manual') closeShare();
+  return via;
+}
+
 /* ---------- 전체 집계 ---------- */
 function openRank(){
   var st=readTeams();
@@ -3811,13 +3982,21 @@ function addRankPaste(){
   if(!list.length){ toast('코드를 알아보지 못했어요 · NEAR4050: 로 시작하는 코드를 붙여넣어 주세요'); return 0; }
   var n=addRankTeams(list);
   if(n&&el) el.value='';
+  if(n) toast(n+'개 조를 더했어요 · 전체 '+rankRows().rows.length+'명');
   return n;
 }
-/* 파일에서 불러오기 — .json 여러 개를 한 번에 */
-function addRankFiles(files){
+/* 파일에서 불러오기 — .json 여러 개를 한 번에 (after 는 다 읽은 뒤 부른다) */
+function addRankFiles(files,after){
   if(!files||!files.length) return 0;
   var list=[], left=files.length;
-  function done(){ left--; if(left<=0){ if(list.length) addRankTeams(list); else toast('파일에서 조 결과를 찾지 못했어요'); } }
+  function done(){
+    left--;
+    if(left>0) return;
+    var n=0;
+    if(list.length) n=addRankTeams(list);
+    else toast('파일에서 조 결과를 찾지 못했어요');
+    if(typeof after==='function') after(n);
+  }
   for(var i=0;i<files.length;i++){
     (function(f){
       try{
@@ -3833,6 +4012,32 @@ function addRankFiles(files){
     })(files[i]);
   }
   return files.length;
+}
+/* 기록 화면에서 바로 취합 → 전체 등수 — 붙여넣은 여러 조를 모아 집계 시트를 연다 */
+function collectFromRecords(){
+  var el=$('recPaste');
+  var txt=el?String(el.value||''):'';
+  var list=parseTeamText(txt);
+  if(!list.length){ toast('코드를 알아보지 못했어요 · NEAR4050: 로 시작하는 코드를 붙여넣어 주세요'); return 0; }
+  var st=readTeams();
+  rank.mine=st.mine; rank.teams=st.teams;
+  var n=addRankTeams(list);
+  if(n&&el) el.value='';
+  openRank();
+  var rows=rankRows().rows.length;
+  toast(n?(n+'개 조 취합 · 전체 '+rows+'명 등수'):(rank.teams.length?'이미 모은 조예요 · 전체 '+rows+'명':''));
+  return n;
+}
+/* 기록 화면의 「파일에서」 — .json 여러 개를 읽어 바로 집계 시트로 */
+function collectFilesFromRecords(files){
+  if(!files||!files.length) return 0;
+  var st=readTeams();
+  rank.mine=st.mine; rank.teams=st.teams;
+  return addRankFiles(files,function(n){
+    openRank();
+    var rows=rankRows().rows.length;
+    if(n) toast(n+'개 조 취합 · 전체 '+rows+'명 등수');
+  });
 }
 function removeRankTeam(i){
   if(i<0||i>=rank.teams.length) return false;
@@ -4172,6 +4377,17 @@ function bind(){
   $('shareTeamName').addEventListener('input',refreshShareCode);
   $('btnShareCopy').addEventListener('click',copyShareCode);
   $('btnShareFile').addEventListener('click',saveShareFile);
+  /* 결과 공유 시트에서 바로 카톡으로 */
+  var shKakao=$('btnShareKakao');
+  if(shKakao) shKakao.addEventListener('click',shareFromShareSheet);
+  /* 저장 직후 시트 — 카톡으로 바로 보내기 */
+  $('savedSheet').addEventListener('click',function(e){
+    var c=e.target.closest?e.target.closest('[data-svclose]'):null;
+    if(c){ closeSavedShare(); return; }
+  });
+  /* 시트 바닥 단추는 직접 건다 (위임이 막히는 웹뷰에서도 바로 동작하게) */
+  var savedK=$('btnSavedKakao');
+  if(savedK) savedK.addEventListener('click',shareSavedRound);
   $('rankSheet').addEventListener('click',function(e){
     var c=e.target.closest?e.target.closest('[data-rkclose]'):null;
     if(c){ closeRank(); return; }
@@ -4480,6 +4696,19 @@ function bind(){
 
   /* 기록 */
   $('btnSaveRound').addEventListener('click',saveRound);
+  /* 기록 화면 — 받은 조 결과 취합에서 바로 전체 등수로 */
+  var rcBtn=$('btnRecCollect');
+  if(rcBtn) rcBtn.addEventListener('click',collectFromRecords);
+  var rcRank=$('btnRecRank');
+  if(rcRank) rcRank.addEventListener('click',openRank);
+  var rcFiles=$('btnRecFiles');
+  if(rcFiles) rcFiles.addEventListener('click',function(){ var f=$('recFile'); if(f&&f.click) f.click(); });
+  var rcFile=$('recFile');
+  if(rcFile) rcFile.addEventListener('change',function(e){
+    var f=e&&e.target&&e.target.files?e.target.files:null;
+    if(f&&f.length) collectFilesFromRecords(f);
+    try{ e.target.value=''; }catch(err){}
+  });
   $('btnNewRound').addEventListener('click',function(){
     if(hasScores()&&!newConfirm){ newConfirm=true; toast('한 번 더 누르면 지금 라운드가 비워집니다'); return; }
     newRound();
@@ -4491,6 +4720,15 @@ function bind(){
       var id=lo.getAttribute('data-load');
       if(recConfirmLoad===id) loadRound(id);
       else { recConfirmLoad=id; recConfirmDel=null; renderRecords(); }
+      return;
+    }
+    var kk=t.closest?t.closest('[data-reckakao]'):null;
+    if(kk){
+      var kid=kk.getAttribute('data-reckakao');
+      var kraw=storeGet(K_REC+kid);
+      if(!kraw){ toast('기록을 찾을 수 없어요'); return; }
+      try{ shareRoundNow(normalize(JSON.parse(kraw))); }
+      catch(err){ toast('기록을 읽지 못했어요'); }
       return;
     }
     var pg=t.closest?t.closest('[data-recpng]'):null;
@@ -4625,6 +4863,17 @@ window.__ps={
   closeRank:closeRank,
   shareFile:saveShareFile,
   shareCopy:copyShareCode,
+  shareSheetKakao:shareFromShareSheet,
+  shareText:shareMessageOf,
+  shareTeam:shareTeam,
+  shareRound:shareRoundNow,
+  openSaved:openSavedShare,
+  closeSaved:closeSavedShare,
+  savedShare:shareSavedRound,
+  savedRound:function(){ return savedFor; },
+  collect:collectFromRecords,
+  collectFiles:collectFilesFromRecords,
+  copyText:copyText,
   rankPng:saveRankPng,
   rankCanvas:buildRankCanvas,
   entry:function(){ return entry; },
