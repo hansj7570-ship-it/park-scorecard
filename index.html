@@ -3794,13 +3794,15 @@ function teamShareFileName(t){
 }
 function teamJsonOf(t){ return JSON.stringify(t||teamFromRound(round, shareName)); }
 
-/* .json 결과 파일을 폰에 저장 — 미니앱에서는 이 자리에서 폰의 공유 창(카톡 포함)이 열린다
-   quiet 를 주면 안내(toast) 없이 저장만 한다 (공유가 막힌 브라우저의 대비책으로 부를 때) */
-function saveTeamFile(t,quiet){
+/* 결과 파일을 폰에 내보낸다 — 미니앱에서는 이 자리에서 폰의 공유 창(카톡 포함)이 열린다
+   quiet 를 주면 안내(toast) 없이 저장만 한다 (공유가 막힌 브라우저의 대비책으로 부를 때)
+   asTxt 를 주면 카톡으로 보낼 파일(.txt·text/plain)로 만든다 — .json 은 카톡이 막는 경우가 있다.
+   (「파일로 저장」은 asTxt 없이 = .json — 앱이 그대로 다시 읽는 원본) */
+function saveTeamFile(t,quiet,asTxt){
   try{
     var team=t||teamFromRound(round, shareName);
-    var name=teamFileName(team);
-    var blob=new Blob([teamJsonOf(team)],{type:TEAM_MIME});
+    var name=asTxt?teamShareFileName(team):teamFileName(team);
+    var blob=new Blob([teamJsonOf(team)],{type:asTxt?TEAM_MIME_TXT:TEAM_MIME});
     var url=URL.createObjectURL(blob);
     var a=document.createElement('a');
     a.href=url; a.download=name; a.style.display='none';
@@ -3830,7 +3832,7 @@ function b64Text(s){
 /* 카톡으로 공유 — 결과 파일을 공유 창에 실어 보낸다 (이름·종류만 .txt / text/plain)
    ① APK 는 AndroidBridge.shareFile(안드로이드 공유 창)
    ② 폰 브라우저·웹앱은 navigator.share({files})
-   ③ 둘 다 없거나 파일 공유를 막으면 파일로 저장 (미니앱에서는 이 자리에서 폰의 공유 창이 열린다) */
+   ③ 둘 다 없거나 파일 공유를 막으면 보낼 .txt 파일을 준비 (미니앱에서는 이 자리에서 폰의 공유 창이 열린다) */
 function shareTeam(t){
   var team=t||teamFromRound(round, shareName);
   var name=teamShareFileName(team), json=teamJsonOf(team), msg=shareMessageOf(team);
@@ -3860,21 +3862,21 @@ function shareTeam(t){
         return 'share';
       }catch(e2){}
     }
-    /* ② 파일 공유가 막힌 브라우저 — 글만 보내면 등수를 낼 수 없으니 파일로 저장하고 알린다 */
-    saveTeamFile(team,true);
-    toast('이 브라우저는 파일 공유를 막고 있어요 · 결과 파일을 저장했어요. 카톡에 파일로 붙여 보내 주세요');
+    /* ② 파일 공유가 막힌 브라우저 — 글만 보내면 등수를 낼 수 없으니 카톡으로 보낼 .txt 파일을 준비하고 알린다 */
+    saveTeamFile(team,true,true);
+    toast('이 브라우저는 파일 공유를 막고 있어요 · 보낼 파일을 준비했어요. 카톡에 파일로 붙여 보내 주세요');
     return 'file';
   }
-  saveTeamFile(team);
+  saveTeamFile(team,false,true);
   return 'file';
 }
 /* 공유 창이 파일을 거절했을 때 — 사용자가 닫은 것(AbortError)은 그냥 두고,
-   막힌 경우에는 결과 파일을 저장해 카톡에 붙일 수 있게 한다 */
+   막힌 경우에는 보낼 .txt 파일을 준비해 카톡에 붙일 수 있게 한다 */
 function shareFileFailed(team,err){
   var n=(err&&err.name)||'';
   if(n==='AbortError') return;
-  saveTeamFile(team||teamFromRound(round,shareName),true);
-  toast('공유 창을 열지 못했어요 · 결과 파일을 저장했으니 카톡에 파일로 붙여 보내 주세요');
+  saveTeamFile(team||teamFromRound(round,shareName),true,true);
+  toast('공유 창을 열지 못했어요 · 보낼 파일을 준비했으니 카톡에 파일로 붙여 보내 주세요');
 }
 /* 지금 라운드(또는 넘긴 라운드)를 카톡으로 — name 을 넘기지 않으면 조 이름은 shareName */
 function shareRoundNow(r,name){
