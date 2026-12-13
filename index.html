@@ -2378,7 +2378,7 @@ function renderGroupBox(){
   var h='<div class="grpbox">';
   h+='<button type="button" class="grpf" data-grpfile="1" aria-label="조편성 파일 불러오기">'+GRP_SVG+
      '<span>'+(s?'다른 조편성 파일 불러오기':'조편성 파일 불러오기')+'</span></button>';
-  if(grpErrMsg) h+='<p class="grpwarn">'+esc(grpErrMsg)+'</p>';
+  if(grpErrMsg) h+='<p class="grpwarn" id="grpMsg">'+esc(grpErrMsg)+'</p>';
   if(!s){
     h+='<p class="grpnone">「니어4050 조편성」에서 내보낸 파일(.txt·.json)을 고르면 조별 명단이 여기 나와요. 조를 고르면 그 조 이름만 스코어표에 들어갑니다.</p>';
     return h+'</div>';
@@ -2405,7 +2405,7 @@ function renderGroupBox(){
      'placeholder="조" value="'+esc(sel)+'" aria-label="세팅할 조 번호">'+
      '<button type="button" class="grpgo" data-gset="1" id="btnGrpSet">'+(sel?sel+'조로 세팅':'이 조로 세팅')+'</button></div>';
   if(draft&&draft.gwarn){
-    h+='<p class="grpwarn">지금 적은 타수가 지워질 수 있어요 — 구장·코스를 확인하고 아래 「적용」을 누르면 세팅돼요.</p>';
+    h+='<p class="grpwarn" id="grpNote">지금 적은 타수가 지워질 수 있어요 — 구장·코스를 확인하고 아래 「적용」을 누르면 세팅돼요.</p>';
   }
   return h+'</div>';
 }
@@ -5118,6 +5118,24 @@ function bind(){
   $('setupSheet').addEventListener('touchcancel',function(){ dragCancel(); });
 
   $('btnApplySetup').addEventListener('click',applySetup);
+  /* 조 번호를 적는 동안 단추 이름·고른 조 표시를 바로 맞춘다 (다시 그리지 않아 입력이 끊기지 않게) */
+  $('setupSheet').addEventListener('input',function(e){
+    var t=e.target;
+    if(!t||t.id!=='grpNo') return;
+    var no=parseInt(String(t.value||'').trim(),10);
+    var btn=$('btnGrpSet');
+    if(btn) btn.textContent=(no>0)?(no+'조로 세팅'):'이 조로 세팅';
+    var box=$('setupBody');
+    var rows=box?box.querySelectorAll('[data-gsel]'):[];
+    for(var i=0;i<rows.length;i++){
+      var on=parseInt(rows[i].getAttribute('data-gsel'),10)===no;
+      if(rows[i].classList) rows[i].classList.toggle('on',on);
+      if(rows[i].setAttribute) rows[i].setAttribute('aria-pressed',on?'true':'false');
+    }
+    /* 안내 글은 번호를 다시 적는 순간 지운다 */
+    var msg=$('grpMsg');
+    if(msg){ msg.textContent=''; msg.hidden=true; grpErrMsg=''; }
+  });
   /* 「조편성 파일 불러오기」가 여는 파일 칸 — 고르면 바로 읽어 조별 명단을 보여 준다 */
   var grpFileEl=$('grpFile');
   if(grpFileEl) grpFileEl.addEventListener('change',function(e){
