@@ -11,7 +11,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="스코어표">
 <meta property="og:title" content="니어4050 파크골프 스코어표">
-<meta property="og:description" content="동반자 타수·PAR 대비·순위, 조별 결과 공유와 전체 등수. 홈 화면에 추가하면 인터넷 없이도 열립니다.">
+<meta property="og:description" content="동반자 타수·PAR 대비·순위, 조 결과 파일 내보내기. 홈 화면에 추가하면 인터넷 없이도 열립니다.">
 <title>파크골프 스코어표</title>
 <style>
 :root{
@@ -348,9 +348,6 @@ table.vt tbody td{border-top:1px solid var(--line)}
   padding:0 4px;background:var(--paper);border:1px solid var(--line);white-space:nowrap}
 .recbtn button.danger{color:var(--red);border-color:var(--red)}
 .recbtn button.kakao{color:#3B1E1E;border-color:var(--gold-line);background:var(--gold-soft)}
-/* 기록 화면의 「받은 조 결과 파일」 — 카톡으로 받은 .txt·.json 을 모아 전체 등수로 */
-.collect{margin:2px 0 12px;padding:9px 10px 10px;border-radius:12px;
-  background:var(--sheet-2);border:1px solid var(--line)}
 .empty{padding:28px 8px;text-align:center;color:var(--muted);font-size:13px;line-height:1.7}
 
 /* ---------- sheet ---------- */
@@ -412,7 +409,7 @@ table.vt tbody td{border-top:1px solid var(--line)}
 }
 .eraseall svg{display:block;pointer-events:none;flex:0 0 auto;color:var(--red)}
 .eraseall:active{background:var(--gold-soft);border-color:var(--gold-line)}
-/* 스코어표 화면의 작은 도구 단추들(전체 집계·타수 전체 지우기) */
+/* 스코어표 화면의 작은 도구 단추(타수 전체 지우기) */
 .cardtools{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;margin-top:10px}
 .tool{
   display:flex;align-items:center;gap:5px;height:32px;padding:0 9px;border-radius:9px;
@@ -424,35 +421,6 @@ table.vt tbody td{border-top:1px solid var(--line)}
 .tool.red{color:var(--red)}
 .tool.on{background:var(--green);border-color:var(--green);color:#FFFDF4}
 .tool.on svg{color:#FFFDF4}
-/* 조별 결과 나누기·전체 순위 — 모은 조 목록·순위표 */
-.teamlist{display:flex;flex-direction:column;gap:5px;margin-top:6px}
-.teamrow{
-  display:flex;align-items:center;gap:7px;min-width:0;padding:5px 6px 5px 9px;border-radius:9px;
-  background:var(--sheet-2);border:1px solid var(--line);font-size:12px;text-align:left
-}
-.teamrow b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
-.teamrow em{font-style:normal;font-size:11px;color:var(--muted);flex:0 0 auto;margin-left:auto}
-.teamrow .x{
-  flex:0 0 auto;width:26px;height:26px;border-radius:7px;color:var(--red);
-  background:var(--paper);border:1px solid var(--line);font-size:12px
-}
-.teamrow .x:active{background:var(--gold-soft)}
-.ranktable{width:100%;table-layout:fixed;border-collapse:collapse;margin-top:4px;font-size:12px}
-.ranktable th,.ranktable td{padding:4px 2px;border-bottom:1px solid var(--line);text-align:center;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ranktable th{font-size:10.5px;font-weight:700;color:var(--muted)}
-.ranktable th:nth-child(1){width:24px}
-.ranktable th:nth-child(2){width:25%}
-.ranktable th:nth-child(3){width:15%}
-.ranktable th:nth-last-child(2){width:11%}
-.ranktable th:last-child{width:12%}
-.ranktable td.nm{text-align:left}
-.ranktable td.tm{font-size:10.5px;color:var(--muted)}
-.ranktable td.rk{font-family:var(--f-num);font-weight:700;color:var(--gold)}
-.ranktable td.tt{font-family:var(--f-num);font-weight:700}
-.ranktable td.df{font-family:var(--f-num);color:var(--green)}
-.ranktable tr.me td{background:var(--gold-soft)}
-.ranknone{padding:14px 4px;text-align:center;font-size:12px;color:var(--muted);line-height:1.6}
 /* 확인 시트 안의 안내 */
 .eawarn{margin:2px 0 10px;padding:11px 12px;border-radius:11px;
   background:rgba(185,59,43,.08);border:1px solid var(--red);color:var(--ink);font-size:12.5px;line-height:1.55}
@@ -902,10 +870,6 @@ table.vt tbody td{border-top:1px solid var(--line)}
       <button class="bigbtn" id="btnPng">스코어표 이미지로 저장</button>
       <div class="hint" id="pngHint">단톡방에 바로 올릴 수 있는 PNG로 저장돼요. 날짜·구장·코스·홀별 타수·합계·순위가 세로형 표로 함께 들어갑니다.</div>
       <div class="cardtools">
-        <button class="tool" id="btnRankAll" type="button" aria-label="조별 결과를 모아 전체 순위 내기">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21V11"/><path d="M16 21V5"/><path d="M3 21h18"/></svg>
-          전체 집계
-        </button>
         <button class="tool red" id="btnEraseAll" type="button" aria-label="이번 라운드 타수 전체 지우기" title="이번 라운드 타수 전체 지우기">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>
           타수 전체 지우기
@@ -922,15 +886,6 @@ table.vt tbody td{border-top:1px solid var(--line)}
         <button class="g" id="btnNewRound">새 라운드</button>
       </div>
       <div class="hint" id="recHint"></div>
-      <div class="collect" id="recCollect">
-        <div class="sect" style="margin-top:0">카톡으로 받은 조 결과 파일 <span style="font-weight:400">— 여러 조를 한 번에</span></div>
-        <div class="hint" style="padding:2px 0 8px">카톡에서 받은 결과 파일(.txt·.json)을 고르면 바로 전체 등수가 나와요.</div>
-        <div class="cardtools" style="margin-top:0">
-          <button class="tool" id="btnRecFiles" type="button">＋ 파일로 불러와 전체 집계</button>
-          <button class="tool" id="btnRecRank" type="button">전체 집계</button>
-        </div>
-        <input type="file" id="recFile" accept=".json,.txt,application/json,text/plain" multiple hidden>
-      </div>
       <div id="recordList"></div>
     </div>
   </section>
@@ -1049,37 +1004,10 @@ table.vt tbody td{border-top:1px solid var(--line)}
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>
       </button>
     </div>
-    <p class="vnote">「카톡으로 공유」를 누르면 이 라운드의 결과 파일(.txt)이 카톡 대화방으로 넘어가요. 받은 사람이 「파일로 불러와 전체 집계」에서 그 파일을 고르면 함께 등수를 낼 수 있어요. 「파일로 저장」은 결과 파일(.json)을 폰에 남기는 길이에요.</p>
+    <p class="vnote">「카톡으로 공유」를 누르면 이 라운드의 결과 파일(.txt)이 카톡 대화방으로 넘어가요. 받은 사람이 「니어4050 조편성」 앱에서 그 파일을 모으면 함께 등수를 낼 수 있어요. 「파일로 저장」은 결과 파일(.json)을 폰에 남기는 길이에요.</p>
     <div class="sfoot">
       <button class="g" id="btnSavedFile" type="button">파일로 저장</button>
       <button class="p" id="btnSavedKakao" type="button">카톡으로 공유</button>
-    </div>
-  </div>
-</div>
-
-<!-- ============ RANK SHEET (전체 집계 · 조별 순위) ============ -->
-<div class="sheet sheet-lg" id="rankSheet" hidden>
-  <div class="veil" data-rkclose="1"></div>
-  <div class="sbody">
-    <div class="shd">
-      <span class="k">RANK</span>
-      <span class="t">전체 집계 · 조별 순위</span>
-      <button class="x" data-rkclose="1" aria-label="닫기">✕</button>
-    </div>
-    <div class="sect" style="margin-top:0">모은 조</div>
-    <button class="tool" id="btnRankMine" type="button" aria-pressed="true">내 스코어표 포함</button>
-    <div class="teamlist" id="rankTeams"></div>
-    <div class="sect">다른 조 결과 파일</div>
-    <div class="cardtools" style="margin-top:6px;justify-content:flex-start">
-      <button class="tool" id="btnRankFiles" type="button">＋ 파일로 불러와 전체 집계</button>
-      <button class="tool red" id="btnRankReset" type="button">모두 지우기</button>
-    </div>
-    <input type="file" id="rankFile" accept=".json,.txt,application/json,text/plain" multiple hidden>
-    <div class="sect">전체 순위 <span style="font-weight:400">— 합계 적은 순 · 동타 시 백카운트</span></div>
-    <div id="rankTable"></div>
-    <div class="sfoot">
-      <button class="g" data-rkclose="1">닫기</button>
-      <button class="p" id="btnRankPng" type="button">순위표 이미지 저장</button>
     </div>
   </div>
 </div>
@@ -2612,11 +2540,6 @@ function renderSetup(){
   var src=builtin?builtin.c:(venueCoursesByName(draft.custom)||venueById('custom').c);
   var html='';
 
-  /* 조편성 파일 — 니어4050 조편성에서 내보낸 파일로 한 조만 세팅 (맨 위에 두어
-     고른 조의 이름·구장·코스가 바로 아래 칸에 채워지는 것이 보이게) */
-  html+='<div class="sect">조편성 <span style="font-weight:400">— 파일에서 한 조만 골라 세팅</span></div>';
-  html+=renderGroupBox();
-
   /* 구장 — 3개 구장 선택 대신 이름을 직접 적고, 바로 아래에 직전 구장을 나열한다 */
   html+='<div class="sect">구장</div>';
   html+='<div class="fld"><label>구장명</label><input id="customName" type="text" maxlength="16" placeholder="예: 화명파크골프장" value="'+esc(draft.custom||'')+'">'+
@@ -2653,6 +2576,11 @@ function renderSetup(){
 
   html+='<div class="sect">날짜</div>';
   html+='<div class="fld"><label>라운드</label><input id="setupDate" type="date" value="'+esc(draft.date)+'"></div>';
+
+  /* 조편성 파일 — 니어4050 조편성에서 내보낸 파일로 한 조만 세팅.
+     v1.10 — 「라운드 날짜」 입력칸 바로 밑에 둔다. */
+  html+='<div class="sect">조편성 <span style="font-weight:400">— 파일에서 한 조만 골라 세팅</span></div>';
+  html+=renderGroupBox();
 
   var targetId=builtin?builtin.id:'custom';
   var targetName=builtin?builtin.name:(String(draft.custom||'').replace(/\s+/g,' ').trim()||round.venueName);
@@ -4074,12 +4002,11 @@ function applyDraw(){
 }
 
 /* =======================================================================
-   조별 결과 나누기 — 우리 조 결과를 .txt(보낼 때)·.json(저장할 때) 파일로 주고받고, 모아서 전체 순위
-   앱도 서버도 거치지 않는다: 카톡으로 결과 파일을 주고받는 방식.
+   조별 결과 나누기 — 우리 조 결과를 .txt(보낼 때)·.json(저장할 때) 파일로 주고받는다.
+   앱도 서버도 거치지 않는다: 카톡으로 결과 파일을 주고받고, 모아서 전체 순위를 내는 일은
+   「니어4050 조편성」 앱이 맡는다 (v1.10 — 스코어표는 내보내기까지만).
    ======================================================================= */
-var K_TEAMS='ps_teams';
 var K_TEAM_NAME='ps_team_name';
-var rank={open:false, mine:true, teams:[]};
 var shareName=readTeamName();
 
 /* 보내는 파일에 붙는 조 이름 — 한 번 적어 두면 다음에도 그 이름으로 나간다 */
@@ -4108,112 +4035,6 @@ function teamFromRound(r,name){
     courses:r.courses.map(function(c){ return {key:c.key, name:c.name, par:c.par.slice()}; }),
     players:players};
 }
-function teamKey(t){
-  return [t.venue,t.date,t.players.map(function(p){ return p.name; }).join(',')].join('|');
-}
-function teamShort(t){
-  var n=(t.n||'').trim();
-  if(n) return n;
-  return (t.venue||'조')+' '+t.courses.map(function(c){ return c.key; }).join('·');
-}
-
-/* 들어온 파일을 안전한 모양으로 다듬는다 — 모르는 코스·홀·이상한 값은 버린다 */
-function sanitizeTeam(o){
-  if(!o||typeof o!=='object'||Object.prototype.toString.call(o)==='[object Array]') return null;
-  if(!o.courses||!o.players||!o.courses.length||!o.players.length) return null;
-  if(typeof o.courses.length!=='number'||typeof o.players.length!=='number') return null;
-  var courses=[], seen={};
-  for(var i=0;i<o.courses.length&&courses.length<4;i++){
-    var c=o.courses[i]||{};
-    var k=String(c.key||'').replace(/\s+/g,'').toUpperCase().slice(0,1);
-    if(!/^[A-D]$/.test(k)||seen[k]) continue;
-    seen[k]=true;
-    var par=[];
-    for(var h=0;h<9;h++){
-      var pv=Number((c.par||[])[h]);
-      par.push((isFinite(pv)&&pv>=2&&pv<=8)?Math.round(pv):3);
-    }
-    courses.push({key:k, name:k+'코스', par:par});
-  }
-  if(!courses.length) return null;
-  var have={};
-  for(var ci=0;ci<courses.length;ci++) have[courses[ci].key]=true;
-  var players=[];
-  for(var pi=0;pi<o.players.length&&players.length<12;pi++){
-    var pl=o.players[pi]||{};
-    var nm=String(pl.name||'').replace(/\s+/g,' ').trim().slice(0,8)||('동반자'+(pi+1));
-    var s={}, src=pl.s||pl.scores||{};
-    for(var kk in src){
-      var m=/^([A-Da-d])-([1-9])$/.exec(String(kk).replace(/\s+/g,''));
-      if(!m) continue;
-      var ck=m[1].toUpperCase();
-      if(!have[ck]) continue;
-      var v=Number(src[kk]);
-      if(!isFinite(v)||v<1||v>30) continue;
-      s[ck+'-'+m[2]]=Math.round(v);
-    }
-    players.push({name:nm, s:s});
-  }
-  if(!players.length) return null;
-  return {app:'NEAR4050', v:1,
-    n:String(o.n||'').replace(/\s+/g,' ').trim().slice(0,12),
-    date:String(o.date||'').slice(0,10),
-    venue:String(o.venue||o.venueName||'').replace(/\s+/g,' ').trim().slice(0,20)||'조',
-    courses:courses, players:players};
-}
-
-/* 글에서 중괄호 짝이 맞는 JSON 덩어리들을 꺼낸다 (문자열 안의 중괄호는 건너뜀) */
-function jsonChunks(s){
-  var found=[], i=0;
-  while(i<s.length){
-    var at=s.indexOf('{',i);
-    if(at<0) break;
-    var depth=0, end=-1, inStr=false, escd=false;
-    for(var j=at;j<s.length;j++){
-      var ch=s.charAt(j);
-      if(inStr){ if(escd) escd=false; else if(ch==='\\') escd=true; else if(ch==='"') inStr=false; }
-      else if(ch==='"') inStr=true;
-      else if(ch==='{') depth++;
-      else if(ch==='}'){ depth--; if(depth===0){ end=j; break; } }
-    }
-    if(end<0) break;
-    found.push(s.slice(at,end+1));
-    i=end+1;
-  }
-  return found;
-}
-/* JSON 읽기 — 카톡에서 줄이 바뀌어도(줄바꿈·제어문자가 섞여도) 읽어 본다 */
-function jsonTolerant(txt){
-  var s=String(txt||'');
-  try{ return JSON.parse(s); }catch(e){}
-  try{ return JSON.parse(s.replace(/[\u0000-\u001f]+/g,'')); }catch(e2){ return null; }
-}
-/* 받은 파일의 글에서 조 결과를 모두 꺼낸다 — .txt·.json 하나, 또는 여러 조가 이어진 글
-   (예전에 받아 둔 파일이 글과 섞여 있어도 중괄호 짝이 맞는 덩어리마다 읽어 본다) */
-function parseTeamText(txt){
-  var out=[], s=String(txt||'');
-  if(!s.trim()) return out;
-  var parts=jsonChunks(s);
-  for(var q=0;q<parts.length;q++){
-    var t=sanitizeTeam(jsonTolerant(parts[q]));
-    if(t) out.push(t);
-  }
-  return out;
-}
-
-function readTeams(){
-  try{
-    var raw=localStorage.getItem(K_TEAMS);
-    if(!raw) return {mine:true, teams:[]};
-    var o=JSON.parse(raw);
-    if(Object.prototype.toString.call(o)==='[object Array]') return {mine:true, teams:o};
-    return {mine:o.mine!==false, teams:o.teams||[]};
-  }catch(e){ return {mine:true, teams:[]}; }
-}
-function writeTeams(){
-  try{ localStorage.setItem(K_TEAMS, JSON.stringify({mine:rank.mine!==false, teams:rank.teams})); }catch(e){}
-}
-
 /* ---------- 우리 조 결과 보내기 ---------- */
 var SHARE_TITLE='니어4050 파크골프 스코어표';
 /* 파일로 남길 때(「파일로 저장」)는 .json 그대로 — 예전 파일과도 그대로 맞물린다 */
@@ -4250,7 +4071,7 @@ function shareMessageOf(t){
   var tot=teamTotalsText(t);
   if(tot) lines.push(tot);
   lines.push('');
-  lines.push('결과 파일을 「파일로 불러와 전체 집계」에서 고르면 함께 등수를 낼 수 있어요.');
+  lines.push('이 결과 파일은 「니어4050 조편성」 앱에서 모아 함께 등수를 낼 수 있어요.');
   return lines.join('\n');
 }
 function teamFileName(t){
@@ -4388,89 +4209,6 @@ function saveSavedRound(){
   return saveTeamFile(teamFromRound(savedFor||round, shareName));
 }
 
-/* ---------- 전체 집계 ---------- */
-function openRank(){
-  var st=readTeams();
-  rank.mine=st.mine; rank.teams=st.teams; rank.open=true;
-  $('rankSheet').hidden=false;
-  renderRank();
-  return true;
-}
-function closeRank(){ rank.open=false; $('rankSheet').hidden=true; }
-function mineTeam(){ return teamFromRound(round, shareName||'내 조'); }
-function addRankTeams(list){
-  var added=0, dup=0;
-  for(var i=0;i<list.length;i++){
-    var t=list[i], key=teamKey(t), has=false;
-    for(var j=0;j<rank.teams.length;j++) if(teamKey(rank.teams[j])===key) has=true;
-    if(has){ dup++; continue; }
-    rank.teams.push(t); added++;
-  }
-  if(added) writeTeams();
-  renderRank();
-  if(added) toast(added+'개 조를 더했어요'+(dup?' · 이미 있던 '+dup+'개는 건너뜀':''));
-  else if(dup) toast('이미 모은 조예요');
-  else toast('불러올 조를 찾지 못했어요');
-  return added;
-}
-/* 파일에서 불러오기 — 받은 .txt·.json 여러 개를 한 번에 (after 는 다 읽은 뒤 부른다) */
-function addRankFiles(files,after){
-  if(!files||!files.length) return 0;
-  var list=[], left=files.length;
-  function done(){
-    left--;
-    if(left>0) return;
-    var n=0;
-    if(list.length) n=addRankTeams(list);
-    else toast('파일에서 조 결과를 찾지 못했어요');
-    if(typeof after==='function') after(n);
-  }
-  for(var i=0;i<files.length;i++){
-    (function(f){
-      try{
-        var fr=new FileReader();
-        fr.onload=function(){
-          var got=parseTeamText(String(fr.result||''));
-          for(var q=0;q<got.length;q++) list.push(got[q]);
-          done();
-        };
-        fr.onerror=function(){ done(); };
-        fr.readAsText(f);
-      }catch(e){ done(); }
-    })(files[i]);
-  }
-  return files.length;
-}
-/* 기록 화면의 「＋ 파일로 불러와 전체 집계」 — .txt·.json 여러 개를 읽어 바로 집계 시트로 */
-function collectFilesFromRecords(files){
-  if(!files||!files.length) return 0;
-  var st=readTeams();
-  rank.mine=st.mine; rank.teams=st.teams;
-  return addRankFiles(files,function(n){
-    openRank();
-    var rows=rankRows().rows.length;
-    if(n) toast(n+'개 조 취합 · 전체 '+rows+'명 등수');
-  });
-}
-function removeRankTeam(i){
-  if(i<0||i>=rank.teams.length) return false;
-  var gone=rank.teams.splice(i,1)[0];
-  writeTeams(); renderRank();
-  toast('모은 조에서 뺐어요'+(gone?' · '+teamShort(gone):''));
-  return true;
-}
-function resetRankTeams(){
-  var n=rank.teams.length;
-  rank.teams=[]; rank.mine=true;
-  writeTeams(); renderRank();
-  toast(n?'모은 조를 모두 지웠어요':'모은 조가 없어요');
-  return n;
-}
-function toggleRankMine(){
-  rank.mine=!rank.mine;
-  writeTeams(); renderRank();
-  toast(rank.mine?'내 스코어표를 포함해요':'내 스코어표를 뺐어요');
-}
 /* 조마다 사람별 합계·코스별 합계·홀별 타수·PAR 대비 (동타 가르기용 프로필 포함) */
 function teamStats(t){
   var out=[];
@@ -4495,182 +4233,6 @@ function teamStats(t){
   }
   return out;
 }
-/* 모은 조 전체의 순위 — 합계 적은 순, 동타는 백카운트로 가르고 끝까지 같아야 공동 등수 */
-function rankRows(){
-  var teams=[];
-  if(rank.mine&&round) teams.push({t:mineTeam(), me:true});
-  for(var i=0;i<rank.teams.length;i++) teams.push({t:rank.teams[i], me:false});
-  var cols=[], rows=[];
-  for(var ti=0;ti<teams.length;ti++){
-    var t=teams[ti].t;
-    for(var ci=0;ci<t.courses.length;ci++){
-      var k=t.courses[ci].key;
-      if(cols.indexOf(k)<0) cols.push(k);
-    }
-    var st=teamStats(t);
-    for(var si=0;si<st.length;si++){
-      var p=st[si];
-      rows.push({name:p.name, team:teamShort(t), me:teams[ti].me,
-        total:p.total, diff:p.diff, holes:p.holes, per:p.per,
-        perCourse:p.perCourse, grid:p.grid, bc:p.bc});
-    }
-  }
-  cols.sort();
-  rows.sort(function(a,b){
-    var ah=a.holes?1:0, bh=b.holes?1:0;
-    if(ah!==bh) return bh-ah;
-    var c=backcountOrder(a.bc,b.bc);
-    if(c) return c;
-    if(a.name<b.name) return -1;
-    if(a.name>b.name) return 1;
-    return 0;
-  });
-  var prev=null, rk=0;
-  for(var r=0;r<rows.length;r++){
-    if(!rows[r].holes){ rows[r].rank=0; continue; }
-    if(prev===null||backcountOrder(prev,rows[r].bc)!==0){ rk=r+1; prev=rows[r].bc; }
-    rows[r].rank=rk;
-  }
-  return {cols:cols, rows:rows};
-}
-function diffText(d){ return d===0?'E':(d>0?'+'+d:String(d)); }
-function renderRank(){
-  var mineBtn=$('btnRankMine');
-  if(mineBtn){
-    mineBtn.className='tool'+(rank.mine?' on':'');
-    mineBtn.setAttribute('aria-pressed',rank.mine?'true':'false');
-    mineBtn.textContent=rank.mine?'내 스코어표 포함':'내 스코어표 빼고';
-  }
-  var list=$('rankTeams');
-  if(list){
-    var h='';
-    if(rank.mine&&round){
-      var mt=mineTeam();
-      h+='<div class="teamrow"><b>내 조 · '+esc(mt.venue)+' '+mt.courses.map(function(c){ return c.key; }).join('·')+'</b><em>'+mt.players.length+'명</em></div>';
-    }
-    for(var i=0;i<rank.teams.length;i++){
-      var t=rank.teams[i];
-      h+='<div class="teamrow"><b>'+esc(teamShort(t))+'</b><em>'+esc(t.venue)+' '+t.players.length+'명</em>'+
-        '<button type="button" class="x" data-rtdel="'+i+'" aria-label="'+esc(teamShort(t))+' 빼기">✕</button></div>';
-    }
-    if(!h) h='<p class="ranknone" style="padding:6px 2px;text-align:left">아직 모은 조가 없어요. 내 스코어표를 포함하거나, 카톡으로 받은 조 결과 파일을 불러와 보세요.</p>';
-    list.innerHTML=h;
-  }
-  renderRankTable();
-}
-function renderRankTable(){
-  var box=$('rankTable');
-  if(!box) return;
-  var d=rankRows();
-  if(!d.rows.length){
-    box.innerHTML='<p class="ranknone">순위를 낼 조가 없어요.<br>카톡으로 받은 조 결과 파일(.txt·.json)을 「파일로 불러와 전체 집계」로 골라 보세요.</p>';
-    return;
-  }
-  var h='<table class="ranktable"><thead><tr><th>등</th><th style="text-align:left">이름</th><th>조</th>';
-  for(var ci=0;ci<d.cols.length;ci++) h+='<th>'+esc(d.cols[ci])+'</th>';
-  h+='<th>총</th><th>대비</th></tr></thead><tbody>';
-  for(var i=0;i<d.rows.length;i++){
-    var r=d.rows[i];
-    h+='<tr'+(r.me?' class="me"':'')+'><td class="rk">'+(r.rank?String(r.rank):'–')+'</td>'+
-      '<td class="nm">'+esc(r.name)+'</td><td class="tm">'+esc(r.team)+'</td>';
-    for(var q=0;q<d.cols.length;q++){
-      var k=d.cols[q];
-      h+='<td class="tt">'+(r.per[k]!==undefined?String(r.per[k]):'–')+'</td>';
-    }
-    h+='<td class="tt">'+(r.holes?String(r.total):'–')+'</td>'+
-      '<td class="df">'+(r.holes?diffText(r.diff):'–')+'</td></tr>';
-  }
-  h+='</tbody></table>';
-  box.innerHTML=h;
-}
-/* 전체 순위표를 PNG로 — 단톡방에 바로 올릴 수 있게 */
-function buildRankCanvas(){
-  var d=rankRows();
-  var rows=d.rows, cols=d.cols;
-  var W=1080, M=48, headH=214;
-  var headRowH=56, rowH=52;
-  var nCol=cols.length;
-  var H=headH+30+headRowH+Math.max(rows.length,1)*rowH+80;
-  var cv=document.createElement('canvas');
-  cv.width=W; cv.height=H;
-  var x=cv.getContext('2d');
-  x.fillStyle=C_LIGHT.bg; x.fillRect(0,0,W,H);
-  x.fillStyle=C_LIGHT.green; x.fillRect(0,0,W,headH);
-  x.fillStyle=C_LIGHT.green2; x.fillRect(0,headH-10,W,10);
-  x.fillStyle=C_LIGHT.gold; x.fillRect(0,headH-10,W,4);
-  var lh=86, lw=Math.round(lh*LOGO_W/LOGO_H);
-  if(logoImg){ try{ x.drawImage(logoImg, W-M-lw, 34, lw, lh); }catch(e){} }
-  x.textAlign='left'; x.textBaseline='alphabetic';
-  x.fillStyle=C_LIGHT.gold; x.font=fontStr(700,20);
-  x.fillText('PARK GOLF  ·  TEAM RANKING', M, 62);
-  x.fillStyle=C_LIGHT.white; x.font=fontStr(700,54);
-  x.fillText('전체 순위', M, 124);
-  x.fillStyle='rgba(255,252,242,.88)'; x.font=fontStr(500,26);
-  var nTeam=(rank.mine?1:0)+rank.teams.length;
-  x.fillText(nTeam+'개 조 · '+rows.length+'명 · 합계 적은 순 · 동타는 백카운트', M, 168);
-
-  var tX=M, tW=W-M*2, pad=14;
-  var rkW=70, nmW=240, tmW=200, ttW=110, dfW=110;
-  var cW=Math.max(70,Math.floor((tW-pad*2-rkW-nmW-tmW-ttW-dfW)/Math.max(nCol,1)));
-  var y=headH+30;
-  x.fillStyle=C_LIGHT.paper; x.fillRect(tX,y,tW,headRowH);
-  x.fillStyle=C_LIGHT.muted; x.font=fontStr(700,20); x.textAlign='center';
-  var cx=tX+pad+Math.floor(rkW/2); x.fillText('등',cx,y+35);
-  x.textAlign='left'; cx=tX+pad+rkW+8; x.fillText('이름',cx,y+35);
-  cx=tX+pad+rkW+nmW; x.fillText('조',cx,y+35);
-  var kx=tX+pad+rkW+nmW+tmW;
-  for(var i=0;i<cols.length;i++){ x.textAlign='center'; x.fillText(cols[i],kx+cW/2,y+35); kx+=cW; }
-  x.textAlign='center';
-  x.fillText('총',kx+ttW/2,y+35); x.fillText('대비',kx+ttW+dfW/2,y+35);
-  var ry=y+headRowH;
-  for(var r=0;r<rows.length;r++){
-    var row=rows[r];
-    if(r%2===1){ x.fillStyle='#FFFEF6'; x.fillRect(tX,ry,tW,rowH); }
-    if(row.me){ x.fillStyle=C_LIGHT.goldSoft; x.fillRect(tX,ry,tW,rowH); }
-    x.fillStyle=C_LIGHT.ink; x.font=fontStr(700,24); x.textAlign='center';
-    x.fillText(row.rank?String(row.rank):'–', tX+pad+rkW/2, ry+34);
-    x.textAlign='left';
-    x.font=fontStr(600,24);
-    x.fillText(row.name, tX+pad+rkW+8, ry+34);
-    x.fillStyle=C_LIGHT.muted; x.font=fontStr(500,19);
-    x.fillText(row.team, tX+pad+rkW+nmW, ry+34);
-    x.textAlign='center'; x.fillStyle=C_LIGHT.ink; x.font=fontStr(600,24);
-    var qx=tX+pad+rkW+nmW+tmW;
-    for(var c2=0;c2<cols.length;c2++){
-      x.fillText(row.per[cols[c2]]!==undefined?String(row.per[cols[c2]]):'–', qx+cW/2, ry+34);
-      qx+=cW;
-    }
-    x.font=fontStr(700,26);
-    x.fillText(row.holes?String(row.total):'–', qx+ttW/2, ry+34);
-    x.fillStyle=C_LIGHT.green; x.font=fontStr(600,24);
-    x.fillText(row.holes?diffText(row.diff):'–', qx+ttW+dfW/2, ry+34);
-    x.fillStyle=C_LIGHT.line; x.fillRect(tX+pad,ry+rowH-1,tW-pad*2,1);
-    ry+=rowH;
-  }
-  x.textAlign='center'; x.fillStyle=C_LIGHT.muted; x.font=fontStr(500,20);
-  x.fillText('니어4050 파크골프 · '+todayISO(), W/2, H-32);
-  return cv;
-}
-function saveRankPng(){
-  try{
-    if(!rankRows().rows.length){ toast('순위표로 만들 조가 없어요'); return false; }
-    var cv=buildRankCanvas();
-    var blob=dataUrlToBlob(cv.toDataURL('image/png'));
-    if(!blob){ toast('이미지를 만들지 못했어요'); return false; }
-    var name=('파크골프_전체순위_'+todayISO()).replace(/[\\/:*?"<>|\s]/g,'-')+'.png';
-    var url=URL.createObjectURL(blob);
-    var a=document.createElement('a');
-    a.href=url; a.download=name; a.style.display='none';
-    document.body.appendChild(a); a.click();
-    setTimeout(function(){
-      try{ document.body.removeChild(a); }catch(e){}
-      try{ URL.revokeObjectURL(url); }catch(e){}
-    },4000);
-    toast('순위표 이미지를 저장했어요');
-    return true;
-  }catch(e){ toast('이미지를 만들지 못했어요'); return false; }
-}
-
 /* =======================================================================
    이벤트
    ======================================================================= */
@@ -4783,9 +4345,6 @@ function bind(){
   /* 지우기 단추는 시트 위임 대신 직접 건다 (두 번 불리지 않게 한 곳에서만) */
   $('btnEraseAllGo').addEventListener('click',eraseAllScores);
 
-  /* 조별 결과 보내기 · 전체 집계 */
-  var rkBtn=$('btnRankAll');
-  if(rkBtn) rkBtn.addEventListener('click',openRank);
   /* 저장 직후 시트 — 카톡으로 보내기 · 파일로 저장 */
   $('savedSheet').addEventListener('click',function(e){
     var c=e.target.closest?e.target.closest('[data-svclose]'):null;
@@ -4805,22 +4364,6 @@ function bind(){
   if(savedF) savedF.addEventListener('click',saveSavedRound);
   var savedNm=$('savedTeamName');
   if(savedNm) savedNm.addEventListener('input',function(){ setSavedTeamName(savedNm.value); });
-  $('rankSheet').addEventListener('click',function(e){
-    var c=e.target.closest?e.target.closest('[data-rkclose]'):null;
-    if(c){ closeRank(); return; }
-    var del=e.target.closest?e.target.closest('[data-rtdel]'):null;
-    if(del){ removeRankTeam(parseInt(del.getAttribute('data-rtdel'),10)); return; }
-  });
-  $('btnRankMine').addEventListener('click',toggleRankMine);
-  $('btnRankReset').addEventListener('click',resetRankTeams);
-  $('btnRankFiles').addEventListener('click',function(){ var f=$('rankFile'); if(f&&f.click) f.click(); });
-  $('rankFile').addEventListener('change',function(e){
-    var f=e&&e.target&&e.target.files?e.target.files:null;
-    if(f&&f.length) addRankFiles(f);
-    try{ e.target.value=''; }catch(err){}
-  });
-  $('btnRankPng').addEventListener('click',saveRankPng);
-
   /* 홀 입력 화면 */
   $('btnEntryBack').addEventListener('click',closeEntry);
   $('btnEraseHole').addEventListener('click',eraseHole);
@@ -5153,17 +4696,6 @@ function bind(){
 
   /* 기록 */
   $('btnSaveRound').addEventListener('click',saveRound);
-  /* 기록 화면 — 카톡으로 받은 조 결과 파일을 불러와 바로 전체 등수로 */
-  var rcRank=$('btnRecRank');
-  if(rcRank) rcRank.addEventListener('click',openRank);
-  var rcFiles=$('btnRecFiles');
-  if(rcFiles) rcFiles.addEventListener('click',function(){ var f=$('recFile'); if(f&&f.click) f.click(); });
-  var rcFile=$('recFile');
-  if(rcFile) rcFile.addEventListener('change',function(e){
-    var f=e&&e.target&&e.target.files?e.target.files:null;
-    if(f&&f.length) collectFilesFromRecords(f);
-    try{ e.target.value=''; }catch(err){}
-  });
   $('btnNewRound').addEventListener('click',function(){
     if(hasScores()&&!newConfirm){ newConfirm=true; toast('한 번 더 누르면 지금 라운드가 비워집니다'); return; }
     newRound();
@@ -5313,21 +4845,10 @@ window.__ps={
   roundStats:roundScoreStats,
   eraseAllScores:eraseAllScores,
   teamFromRound:teamFromRound,
-  teamParse:parseTeamText,
-  teamSanitize:sanitizeTeam,
   teamStats:teamStats,
   teamFileName:teamFileName,
   teamShareFileName:teamShareFileName,
   teamJson:teamJsonOf,
-  rankRows:rankRows,
-  rankState:function(){ return {mine:rank.mine, teams:rank.teams.map(function(t){ return teamKey(t); })}; },
-  rankAdd:addRankTeams,
-  rankAddFiles:addRankFiles,
-  rankRemove:removeRankTeam,
-  rankReset:resetRankTeams,
-  rankToggleMine:toggleRankMine,
-  openRank:openRank,
-  closeRank:closeRank,
   shareFile:saveTeamFile,
   shareFailed:shareFileFailed,
   shareText:shareMessageOf,
@@ -5341,9 +4862,6 @@ window.__ps={
   savedRound:function(){ return savedFor; },
   teamName:function(){ return shareName; },
   setTeamName:setSavedTeamName,
-  collectFiles:collectFilesFromRecords,
-  rankPng:saveRankPng,
-  rankCanvas:buildRankCanvas,
   entry:function(){ return entry; },
   curHole:function(){ return curHole; },
   savePng:savePng,
