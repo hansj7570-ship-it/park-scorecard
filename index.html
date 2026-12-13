@@ -234,6 +234,7 @@ body[data-vh="large"] .pbtn{font-size:15px}
 }
 .minibtn.undo{color:var(--gold);border-color:var(--gold-line);background:var(--paper)}
 .rbar{display:flex;flex-wrap:wrap;gap:6px}
+.rnote{margin-top:6px;font-size:11px;color:var(--muted);letter-spacing:-.01em}
 .rchip{
   display:flex;align-items:center;gap:5px;padding:5px 9px;border-radius:999px;
   background:var(--sheet-2);border:1px solid var(--line);font-size:12px
@@ -1025,7 +1026,7 @@ table.vt tbody td{border-top:1px solid var(--line)}
       <button class="tool red" id="btnRankReset" type="button">모두 지우기</button>
     </div>
     <input type="file" id="rankFile" accept=".json,.txt,application/json,text/plain" multiple hidden>
-    <div class="sect">전체 순위 <span style="font-weight:400">— 합계 적은 순</span></div>
+    <div class="sect">전체 순위 <span style="font-weight:400">— 합계 적은 순 · 동타 시 백카운트</span></div>
     <div id="rankTable"></div>
     <div class="sfoot">
       <button class="g" data-rkclose="1">닫기</button>
@@ -1568,16 +1569,73 @@ function totals(pi){
   t.diff=t.played?t.strokes-t.par:0;
   return t;
 }
+/* =======================================================================
+   백카운트(Backcount) — 총타수가 같을 때 등수를 가른다
+   ① 타수를 넣은 사람이 먼저, 미입력은 뒤 (총타수 적은 순)
+   ② 총타수가 같으면 마지막 코스 합계 → 그 앞 코스 합계 … 첫 코스 합계 순으로 적은 사람
+      (그 코스에 넣은 홀이 있는 쪽이 먼저, 둘 다 없으면 다음 비교로)
+   ③ 코스 합계까지 같으면 마지막 코스 9번홀 → 1번홀, 그 앞 코스 9번홀 → … 순으로 한 홀씩
+      (넣은 타수가 있는 쪽이 먼저, 한쪽이 비어 있으면 넣은 쪽이 먼저)
+   ④ 모든 코스 합계와 모든 홀 타수까지 같아야 공동 등수
+
+   prof 는 playProfile() 이 만든 모양:
+     {strokes:총타수, played:넣은 홀수, perCourse:[{strokes,played}], grid:[[타수|null ×9]]}
+   ======================================================================= */
+function playProfile(scoreAt,nCourses){
+  var prof={strokes:0, played:0, perCourse:[], grid:[]};
+  for(var ci=0;ci<nCourses;ci++){
+    var row=[], s=0, n=0;
+    for(var hi=0;hi<9;hi++){
+      var v=scoreAt(ci,hi);
+      if(typeof v==='number'&&isFinite(v)&&v>0){ row.push(v); s+=v; n++; }
+      else row.push(null);
+    }
+    prof.perCourse.push({strokes:s, played:n});
+    prof.grid.push(row);
+    prof.strokes+=s; prof.played+=n;
+  }
+  return prof;
+}
+/* 두 사람(조)의 백카운트 비교 — 음수면 a가 앞, 0이면 완전히 같아 공동 등수 */
+function backcountOrder(a,b){
+  if(!a||!b) return 0;
+  if(a.played&&!b.played) return -1;
+  if(!a.played&&b.played) return 1;
+  if(a.strokes!==b.strokes) return a.strokes-b.strokes;
+  var nc=Math.max(a.perCourse.length,b.perCourse.length);
+  for(var ci=nc-1;ci>=0;ci--){          /* ② 뒤 코스 합계부터 앞으로 */
+    var ac=a.perCourse[ci]||{strokes:0,played:0}, bc=b.perCourse[ci]||{strokes:0,played:0};
+    if(ac.played&&!bc.played) return -1;
+    if(!ac.played&&bc.played) return 1;
+    if(ac.played&&bc.played&&ac.strokes!==bc.strokes) return ac.strokes-bc.strokes;
+  }
+  for(var cj=nc-1;cj>=0;cj--){          /* ③ 마지막 코스 9번홀부터 거꾸로 */
+    var ap=a.grid[cj]||[], bp=b.grid[cj]||[];
+    for(var hi=8;hi>=0;hi--){
+      var av=(ap[hi]===undefined?null:ap[hi]), bv=(bp[hi]===undefined?null:bp[hi]);
+      if(av===null&&bv===null) continue;
+      if(av===null) return 1;
+      if(bv===null) return -1;
+      if(av!==bv) return av-bv;
+    }
+  }
+  return 0;
+}
+/* 지금 라운드(또는 넘겨받은 라운드)의 한 사람 프로필 */
+function roundProfile(pi,r){
+  r=r||round;
+  return playProfile(function(ci,hi){ return scoreOfRound(r,ci,hi,pi); }, r.courses.length);
+}
 function ranking(){
   var rows=[];
   for(var i=0;i<round.players.length;i++){
     var t=totals(i);
-    if(t.played>0) rows.push({pi:i, name:round.players[i].name, t:t});
+    if(t.played>0) rows.push({pi:i, name:round.players[i].name, t:t, bc:roundProfile(i)});
   }
-  rows.sort(function(a,b){ return a.t.strokes-b.t.strokes || a.pi-b.pi; });
+  rows.sort(function(a,b){ return backcountOrder(a.bc,b.bc) || a.pi-b.pi; });
   var rank=0, prev=null;
   for(var k=0;k<rows.length;k++){
-    if(prev===null||rows[k].t.strokes!==prev){ rank=k+1; prev=rows[k].t.strokes; }
+    if(prev===null||backcountOrder(prev,rows[k].bc)!==0){ rank=k+1; prev=rows[k].bc; }
     rows[k].rank=rank;
   }
   return rows;
@@ -1881,6 +1939,13 @@ function renderSummary(){
       h+='<span class="rchip'+(rk[i].rank===1?' win':'')+'"><u>'+rk[i].rank+'위</u><span class="nm">'+esc(rk[i].name)+'</span> <b>'+t.strokes+'</b><i class="'+(t.diff<0?'u':(t.diff>0?'o':''))+'">'+diffLabel(t.diff)+'</i></span>';
     }
     h+='</div>';
+    /* 총타수가 같아 백카운트로 등수가 갈렸을 때만 짧게 알려 준다 */
+    for(var q=1;q<rk.length;q++){
+      if(rk[q].rank!==rk[q-1].rank&&rk[q].t.strokes===rk[q-1].t.strokes){
+        h+='<div class="rnote">총타수가 같아 백카운트(뒤 코스 → 9번홀부터)로 등수를 가렸어요</div>';
+        break;
+      }
+    }
   }
   h+='</div>';
   $('cardSummary').innerHTML=h;
@@ -2703,7 +2768,7 @@ function buildCardCanvas(r){
   x.fillStyle=C_LIGHT.muted;
   x.font=fontStr(500,18);
   x.textAlign='right';
-  x.fillText('적은 홀 기준', dataX+dataW, sy+44);
+  x.fillText('적은 홀 기준 · 동타는 백카운트', dataX+dataW, sy+44);
   x.textAlign='left';
 
   var rows=[];
@@ -2717,13 +2782,13 @@ function buildCardCanvas(r){
       }
     }
     t.diff=t.played?t.strokes-t.par:0;
-    rows.push({i:q,name:r.players[q].name,t:t});
+    rows.push({i:q,name:r.players[q].name,t:t,bc:roundProfile(q,r)});
   }
   var scored=rows.filter(function(o){ return o.t.played>0; });
-  scored.sort(function(a,b){ return a.t.strokes-b.t.strokes || a.i-b.i; });
+  scored.sort(function(a,b){ return backcountOrder(a.bc,b.bc) || a.i-b.i; });
   var rk=0, prev=null;
   for(var s=0;s<scored.length;s++){
-    if(prev===null||scored[s].t.strokes!==prev){ rk=s+1; prev=scored[s].t.strokes; }
+    if(prev===null||backcountOrder(prev,scored[s].bc)!==0){ rk=s+1; prev=scored[s].bc; }
     scored[s].rank=rk;
   }
   var lines=scored.slice();
@@ -4002,7 +4067,7 @@ function toggleRankMine(){
   writeTeams(); renderRank();
   toast(rank.mine?'내 스코어표를 포함해요':'내 스코어표를 뺐어요');
 }
-/* 조마다 사람별 합계·코스별 합계·PAR 대비 */
+/* 조마다 사람별 합계·코스별 합계·홀별 타수·PAR 대비 (동타 가르기용 프로필 포함) */
 function teamStats(t){
   var out=[];
   for(var pi=0;pi<t.players.length;pi++){
@@ -4017,11 +4082,16 @@ function teamStats(t){
         per[c.key]=(per[c.key]||0)+v;
       }
     }
-    out.push({name:p.name, total:total, diff:diff, holes:holes, per:per});
+    var bc=playProfile(function(ci,hi){
+      var v=p.s?p.s[t.courses[ci].key+'-'+(hi+1)]:undefined;
+      return (typeof v==='number'&&isFinite(v))?v:null;
+    }, t.courses.length);
+    out.push({name:p.name, total:total, diff:diff, holes:holes, per:per,
+      perCourse:bc.perCourse, grid:bc.grid, bc:bc});
   }
   return out;
 }
-/* 모은 조 전체의 순위 — 합계 적은 순, 같은 타수는 공동 등수 */
+/* 모은 조 전체의 순위 — 합계 적은 순, 동타는 백카운트로 가르고 끝까지 같아야 공동 등수 */
 function rankRows(){
   var teams=[];
   if(rank.mine&&round) teams.push({t:mineTeam(), me:true});
@@ -4037,14 +4107,16 @@ function rankRows(){
     for(var si=0;si<st.length;si++){
       var p=st[si];
       rows.push({name:p.name, team:teamShort(t), me:teams[ti].me,
-        total:p.total, diff:p.diff, holes:p.holes, per:p.per});
+        total:p.total, diff:p.diff, holes:p.holes, per:p.per,
+        perCourse:p.perCourse, grid:p.grid, bc:p.bc});
     }
   }
   cols.sort();
   rows.sort(function(a,b){
     var ah=a.holes?1:0, bh=b.holes?1:0;
     if(ah!==bh) return bh-ah;
-    if(a.total!==b.total) return a.total-b.total;
+    var c=backcountOrder(a.bc,b.bc);
+    if(c) return c;
     if(a.name<b.name) return -1;
     if(a.name>b.name) return 1;
     return 0;
@@ -4052,7 +4124,7 @@ function rankRows(){
   var prev=null, rk=0;
   for(var r=0;r<rows.length;r++){
     if(!rows[r].holes){ rows[r].rank=0; continue; }
-    if(prev===null||rows[r].total!==prev){ rk=r+1; prev=rows[r].total; }
+    if(prev===null||backcountOrder(prev,rows[r].bc)!==0){ rk=r+1; prev=rows[r].bc; }
     rows[r].rank=rk;
   }
   return {cols:cols, rows:rows};
@@ -4131,7 +4203,7 @@ function buildRankCanvas(){
   x.fillText('전체 순위', M, 124);
   x.fillStyle='rgba(255,252,242,.88)'; x.font=fontStr(500,26);
   var nTeam=(rank.mine?1:0)+rank.teams.length;
-  x.fillText(nTeam+'개 조 · '+rows.length+'명 · 합계 적은 순', M, 168);
+  x.fillText(nTeam+'개 조 · '+rows.length+'명 · 합계 적은 순 · 동타는 백카운트', M, 168);
 
   var tX=M, tW=W-M*2, pad=14;
   var rkW=70, nmW=240, tmW=200, ttW=110, dfW=110;
@@ -4780,6 +4852,9 @@ window.__ps={
   score:function(ci,hi,pi){ return getScore(ci,hi,pi); },
   totals:totals,
   ranking:ranking,
+  backcount:backcountOrder,
+  playProfile:playProfile,
+  roundProfile:roundProfile,
   allDone:allDone,
   holeState:holeState,
   holeComplete:holeComplete,
