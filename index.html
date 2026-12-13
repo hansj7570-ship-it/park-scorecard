@@ -544,6 +544,10 @@ table.vt tbody td{border-top:1px solid var(--line)}
   border:1px solid var(--line);font-family:var(--f-num);font-size:18px;font-weight:700;
   text-align:center;color:var(--ink)
 }
+/* 숫자 칸의 위아래 화살표는 숨긴다 (폰에서는 원래 없고, 컴퓨터 브라우저에서만 숫자를 가린다) */
+.grpno input::-webkit-outer-spin-button,
+.grpno input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.grpno input[type=number]{-moz-appearance:textfield;appearance:textfield}
 .grpgo{
   flex:1 1 auto;min-width:0;height:40px;padding:0 10px;border-radius:10px;
   background:var(--green);color:#FFFDF4;font-size:13.5px;font-weight:700;white-space:nowrap
