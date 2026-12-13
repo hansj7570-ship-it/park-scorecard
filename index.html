@@ -507,6 +507,49 @@ table.vt tbody td{border-top:1px solid var(--line)}
 .vhl-none{margin:6px 0 0;font-size:11.5px;line-height:1.45;color:var(--muted)}
 .mnote{margin:7px 0 0;font-size:11px;line-height:1.45;color:var(--muted)}
 .mnote b{color:var(--gold);font-weight:700}
+/* 「조편성 파일」 — 니어4050 조편성에서 내보낸 파일로 한 조만 세팅.
+   설정 시트 맨 위에 놓고, 고른 조의 이름·구장·코스가 아래 칸에 그대로 채워진다. */
+.grpbox{margin:2px 0 0;padding:9px 10px 10px;border-radius:12px;
+  background:var(--sheet-2);border:1px solid var(--line)}
+.grpf{
+  display:flex;align-items:center;gap:7px;width:100%;height:40px;padding:0 11px;
+  border-radius:10px;background:var(--paper);border:1px dashed var(--gold-line);
+  font-size:13.5px;font-weight:700;color:var(--green);text-align:left
+}
+.grpf svg{display:block;flex:0 0 auto;color:var(--gold);pointer-events:none}
+.grpf span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.grpf:active{background:var(--gold-soft);border-color:var(--gold)}
+.grpnone{margin:7px 1px 0;font-size:11.5px;line-height:1.5;color:var(--muted)}
+.grph{display:flex;align-items:center;gap:6px;margin:9px 1px 5px;font-size:11px;line-height:1.4;color:var(--muted)}
+.grph b{flex:0 0 auto;max-width:56%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  font-size:11.5px;font-weight:700;color:var(--ink)}
+.grph span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.grph .x{flex:0 0 auto;margin-left:auto;width:26px;height:26px;border-radius:8px;
+  background:transparent;border:1px solid var(--line);font-size:12px;color:var(--muted)}
+.grph .x:active{background:var(--gold-soft);border-color:var(--gold-line)}
+.grplist{max-height:152px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;margin:0 -2px}
+.grprow{
+  display:flex;align-items:center;gap:7px;width:100%;margin:3px 0;padding:6px 8px;
+  border-radius:9px;background:var(--paper);border:1px solid var(--line);text-align:left;color:var(--ink)
+}
+.grprow.on{background:var(--green);border-color:var(--green);color:#FFFDF4}
+.grprow:active{border-color:var(--gold)}
+.grprow .no{flex:0 0 auto;min-width:24px;font-family:var(--f-num);font-weight:700;font-size:14px}
+.grprow .nm{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  font-size:12.5px;font-weight:600}
+.grprow .ct{flex:0 0 auto;font-family:var(--f-num);font-size:11px;opacity:.72}
+.grpno{display:flex;align-items:center;gap:6px;margin-top:8px}
+.grpno input{
+  flex:0 0 76px;height:40px;padding:0 8px;border-radius:10px;background:var(--paper);
+  border:1px solid var(--line);font-family:var(--f-num);font-size:18px;font-weight:700;
+  text-align:center;color:var(--ink)
+}
+.grpgo{
+  flex:1 1 auto;min-width:0;height:40px;padding:0 10px;border-radius:10px;
+  background:var(--green);color:#FFFDF4;font-size:13.5px;font-weight:700;white-space:nowrap
+}
+.grpgo:active{background:var(--green-lo)}
+.grpwarn{margin:7px 1px 0;font-size:11.5px;line-height:1.45;font-weight:700;color:var(--red)}
 .sfoot{display:flex;gap:8px;margin-top:12px}
 .sfoot button{flex:1 1 0;height:46px;border-radius:11px;font-size:14.5px;font-weight:700}
 .sfoot .g{background:var(--paper);border:1px solid var(--line)}
@@ -945,6 +988,8 @@ table.vt tbody td{border-top:1px solid var(--line)}
       <button class="x" data-close="1" aria-label="닫기">✕</button>
     </div>
     <div id="setupBody"></div>
+    <!-- 「조편성 파일 불러오기」가 여는 파일 칸 — 시트를 다시 그려도 사라지지 않게 몸통 밖에 둔다 -->
+    <input type="file" id="grpFile" accept=".txt,.json,text/plain,application/json" hidden>
     <div class="sfoot">
       <button class="g" data-close="1">취소</button>
       <button class="p" id="btnApplySetup">적용</button>
@@ -2134,15 +2179,359 @@ function nextHoleEntry(){
 }
 
 /* =======================================================================
+   조편성 파일 — 「니어4050 조편성」에서 내보낸 파일로 한 조만 세팅
+   파일은 {type:'near4050-grouping', date, venue, courses:['A','B'],
+          groups:[{no:1, name:'1조', players:['정춘재','김민서']}]} 모양이다.
+   조 번호를 적거나 조 줄을 누르면 그 조 이름만 동반자에 들어가고,
+   파일에 구장·코스·날짜가 있으면 그것도 함께 맞춘다(지금 적은 타수는 지키려고
+   구장·코스가 달라질 때는 「적용」을 한 번 더 누르게 한다).
+   ======================================================================= */
+var K_GRP='ps_grouping';      /* 마지막으로 불러온 조편성 — 설정을 다시 열어도 남는다 */
+var grpSrc=null;              /* {file,date,venue,courses,groups:[{no,name,players}],at} */
+var grpLoaded=false;          /* 저장소에서 한 번 읽었는지 */
+var grpErrMsg='';             /* 조편성 칸 안의 안내(없는 조 번호 등) */
+var GRP_SVG='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v5h5"/><path d="M19 8.4V20a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h8l5 5.4z"/><path d="M9 13.2h6M9 16.8h4"/></svg>';
+
+/* 앞뒤에 글이 섞인 파일에서도 JSON 덩어리 하나를 떼어 낼 수 있게
+   문자열 안의 중괄호는 세지 않고 짝이 맞는 곳을 찾는다 */
+function jsonObjectAt(s,start){
+  var depth=0,q='',escaped=false;
+  for(var i=start;i<s.length;i++){
+    var ch=s.charAt(i);
+    if(q){
+      if(escaped){ escaped=false; continue; }
+      if(ch==='\\'){ escaped=true; continue; }
+      if(ch===q) q='';
+      continue;
+    }
+    if(ch==='"'||ch==="'"){ q=ch; continue; }
+    if(ch==='{') depth++;
+    else if(ch==='}'){
+      depth--;
+      if(depth===0) return i+1;
+      if(depth<0) return -1;
+    }
+  }
+  return -1;
+}
+
+/* 코스 목록 — ['A','B'] 또는 [{key:'A'}] 또는 'A·B' 를 A~D 한 글자로 */
+function grpCourseKeys(arr){
+  var out=[], list=arr;
+  if(typeof list==='string') list=list.split(/[^A-Za-z]+/);
+  if(!list||typeof list.length!=='number') return out;
+  for(var i=0;i<list.length&&out.length<4;i++){
+    var v=list[i];
+    if(v&&typeof v==='object') v=(v.key!==undefined&&v.key!==null)?v.key:v.name;
+    var k=String(v===undefined||v===null?'':v).toUpperCase().replace(/[^A-Z]/g,'').slice(0,1);
+    if(k&&out.indexOf(k)<0) out.push(k);
+  }
+  return out;
+}
+
+/* 읽어 들인 파일을 스코어표가 쓸 모양으로 다듬는다 — 이상한 값은 버린다 */
+function normalizeGrouping(o){
+  if(!o||typeof o!=='object'||Object.prototype.toString.call(o)==='[object Array]') return null;
+  var gs=o.groups;
+  if(!gs||typeof gs.length!=='number'||!gs.length) return null;
+  var out=[], i, j, d;
+  for(i=0;i<gs.length;i++){
+    var g=gs[i];
+    if(!g||typeof g!=='object') continue;
+    var no=parseInt(g.no,10);
+    if(!(no>0)) no=out.length+1;
+    if(no>99) continue;
+    var dup=false;
+    for(d=0;d<out.length;d++){ if(out[d].no===no){ dup=true; break; } }
+    if(dup) continue;                       /* 같은 번호가 두 번 오면 처음 것만 */
+    var ps=[];
+    var src=(g.players&&typeof g.players.length==='number')?g.players:[];
+    for(j=0;j<src.length;j++){
+      var p=src[j], nm='';
+      if(typeof p==='string') nm=p;
+      else if(p&&typeof p==='object'){
+        if(p.n!==undefined&&p.n!==null) nm=p.n;
+        else if(p.name!==undefined&&p.name!==null) nm=p.name;
+      }
+      nm=String(nm).replace(/\s+/g,' ').trim();
+      if(nm&&ps.length<12) ps.push(nm);
+    }
+    var name=String(g.name===undefined||g.name===null?'':g.name).replace(/\s+/g,' ').trim();
+    out.push({no:no, name:name||(no+'조'), players:ps});
+  }
+  if(!out.length) return null;
+  out.sort(function(a,b){ return a.no-b.no; });
+  var date=String(o.date===undefined||o.date===null?'':o.date).trim();
+  if(/^\d{4}-\d{1,2}-\d{1,2}$/.test(date)){
+    var dp=date.split('-');
+    date=dp[0]+'-'+p2(parseInt(dp[1],10))+'-'+p2(parseInt(dp[2],10));
+  }else date='';
+  return {
+    date:date,
+    venue:String(o.venue===undefined||o.venue===null?'':o.venue).replace(/\s+/g,' ').trim().slice(0,24),
+    courses:grpCourseKeys(o.courses),
+    groups:out
+  };
+}
+
+/* JSON 이 아닌 글(조편성 앱이 글자로 내보냈거나 붙여 넣은 경우)도 읽는다:
+   「2조 (4명)」 다음 줄에 「★정춘재(남), 김민서(여)」 처럼 적힌 글 */
+function grpNamesIn(s){
+  var parts=String(s||'').split(/[,、]/);
+  var out=[];
+  for(var i=0;i<parts.length;i++){
+    var nm=parts[i].replace(/\([^)]*\)/g,'').replace(/[★☆*]/g,'').replace(/\s+/g,' ').trim();
+    if(!nm) continue;
+    if(/^\d+$/.test(nm)) continue;
+    out.push(nm);
+  }
+  return out;
+}
+function parseGroupingLines(t){
+  var lines=String(t||'').split(/\r?\n/);
+  var out=[], i, k;
+  for(i=0;i<lines.length;i++){
+    var ln=String(lines[i]||'').replace(/\s+$/,'');
+    if(!ln) continue;
+    var m=ln.match(/^\s*(\d{1,2})\s*조\s*(.*)$/);
+    if(m){
+      var no=parseInt(m[1],10);
+      var rest=String(m[2]||'').replace(/^\(\s*\d+\s*명\s*\)/,'').replace(/^[:\-–]\s*/,'').trim();
+      var g={no:no, name:no+'조', players:rest?grpNamesIn(rest):[]};
+      out.push(g);
+      continue;
+    }
+    if(!out.length) continue;
+    if(/^\[/.test(ln)) continue;
+    if(ln.indexOf('참가')>=0&&ln.indexOf(',')<0) continue;
+    var ns=grpNamesIn(ln);
+    var cur=out[out.length-1];
+    for(k=0;k<ns.length&&cur.players.length<12;k++) cur.players.push(ns[k]);
+  }
+  var got=[];
+  for(i=0;i<out.length;i++){ if(out[i].players.length) got.push(out[i]); }
+  if(!got.length) return null;
+  got.sort(function(a,b){ return a.no-b.no; });
+  return {date:'', venue:'', courses:[], groups:got};
+}
+
+/* 파일 글자 → 조편성. JSON 을 먼저 보고, 안 되면 글자 줄에서 읽는다 */
+function parseGroupingText(text){
+  var t=String(text===undefined||text===null?'':text).replace(/^\uFEFF/,'').trim();
+  if(!t) return null;
+  var o=null;
+  try{ o=JSON.parse(t); }catch(e){ o=null; }
+  if(!o&&t.indexOf('groups')>=0){
+    var at=t.indexOf('{');
+    while(at>=0&&!o){
+      var end=jsonObjectAt(t,at);
+      if(end<0) break;
+      var frag=t.slice(at,end);
+      if(frag.indexOf('groups')>=0){ try{ o=JSON.parse(frag); }catch(e2){ o=null; } }
+      at=t.indexOf('{',end);
+    }
+  }
+  var got=normalizeGrouping(o);
+  if(got) return got;
+  return parseGroupingLines(t);
+}
+
+/* 저장소 — 마지막으로 불러온 파일은 남겨 두어 설정을 다시 열어도 그대로 보인다 */
+function grpRead(){
+  var raw=storeGet(K_GRP);
+  if(!raw) return null;
+  var o=null;
+  try{ o=JSON.parse(raw); }catch(e){ return null; }
+  var got=normalizeGrouping(o);
+  if(!got) return null;
+  got.file=String(o.file===undefined||o.file===null?'':o.file).slice(0,60);
+  got.at=parseInt(o.at,10)||0;
+  return got;
+}
+function grpSave(src){
+  if(!src) return storeDel(K_GRP);
+  var keep={type:'near4050-grouping', file:src.file||'', date:src.date||'', venue:src.venue||'',
+    courses:(src.courses||[]).slice(), at:src.at||Date.now(),
+    groups:src.groups.map(function(g){ return {no:g.no, name:g.name, players:g.players.slice()}; })};
+  return storeSet(K_GRP, JSON.stringify(keep));
+}
+function grpEnsure(){
+  if(grpLoaded) return grpSrc;
+  grpLoaded=true;
+  grpSrc=grpRead();
+  return grpSrc;
+}
+function grpRange(src){
+  if(!src||!src.groups||!src.groups.length) return '';
+  var lo=null, hi=null;
+  for(var i=0;i<src.groups.length;i++){
+    var n=src.groups[i].no;
+    if(lo===null||n<lo) lo=n;
+    if(hi===null||n>hi) hi=n;
+  }
+  return (lo===hi)?(lo+'조'):(lo+'~'+hi+'조');
+}
+
+/* 파일 고르기 단추 + 조별 명단 + 조 번호 칸 (설정 시트 맨 위) */
+function renderGroupBox(){
+  var s=grpSrc;
+  var h='<div class="grpbox">';
+  h+='<button type="button" class="grpf" data-grpfile="1" aria-label="조편성 파일 불러오기">'+GRP_SVG+
+     '<span>'+(s?'다른 조편성 파일 불러오기':'조편성 파일 불러오기')+'</span></button>';
+  if(grpErrMsg) h+='<p class="grpwarn">'+esc(grpErrMsg)+'</p>';
+  if(!s){
+    h+='<p class="grpnone">「니어4050 조편성」에서 내보낸 파일(.txt·.json)을 고르면 조별 명단이 여기 나와요. 조를 고르면 그 조 이름만 스코어표에 들어갑니다.</p>';
+    return h+'</div>';
+  }
+  var meta=[];
+  if(s.date) meta.push(fmtShort(s.date));
+  if(s.venue) meta.push(s.venue);
+  if(s.courses&&s.courses.length) meta.push(s.courses.join('·')+'코스');
+  meta.push(s.groups.length+'개 조');
+  h+='<div class="grph"><b>'+esc(s.file||'불러온 조편성')+'</b><span>'+esc(meta.join(' · '))+'</span>'+
+     '<button type="button" class="x" data-gdel="1" aria-label="불러온 조편성 파일 지우기" title="지우기">✕</button></div>';
+  h+='<div class="grplist">';
+  for(var i=0;i<s.groups.length;i++){
+    var g=s.groups[i];
+    var on=!!(draft&&draft.gno===g.no);
+    var names=g.players.length?g.players.slice(0,4).join(', '):'이름 없음';
+    if(g.players.length>4) names+=' 외 '+(g.players.length-4)+'명';
+    h+='<button type="button" class="grprow'+(on?' on':'')+'" data-gsel="'+g.no+'" aria-pressed="'+(on?'true':'false')+'">'+
+        '<span class="no">'+g.no+'조</span><span class="nm">'+esc(names)+'</span><span class="ct">'+g.players.length+'명</span></button>';
+  }
+  h+='</div>';
+  var sel=(draft&&draft.gno)?String(draft.gno):'';
+  h+='<div class="grpno"><input id="grpNo" type="number" inputmode="numeric" min="1" max="99" step="1" '+
+     'placeholder="조" value="'+esc(sel)+'" aria-label="세팅할 조 번호">'+
+     '<button type="button" class="grpgo" data-gset="1" id="btnGrpSet">'+(sel?sel+'조로 세팅':'이 조로 세팅')+'</button></div>';
+  if(draft&&draft.gwarn){
+    h+='<p class="grpwarn">지금 적은 타수가 지워질 수 있어요 — 구장·코스를 확인하고 아래 「적용」을 누르면 세팅돼요.</p>';
+  }
+  return h+'</div>';
+}
+
+/* 파일 읽기 — 고른 파일 하나를 곧바로 읽는다 (조편성 내보내기는 .txt 안에 JSON 이 들어 있다) */
+function loadGroupingFile(file){
+  if(!file) return false;
+  var done=false;
+  function fin(text,name){
+    if(done) return false;
+    done=true;
+    var got=parseGroupingText(text);
+    if(!got){
+      grpErrMsg='조편성 파일을 읽지 못했어요 — 「니어4050 조편성」에서 내보낸 .txt·.json 파일인지 확인해 주세요';
+      if(draft&&draft) renderSetup();
+      return false;
+    }
+    got.file=String(name||'').replace(/^.*[\\\/]/,'').slice(0,60);
+    got.at=Date.now();
+    grpSrc=got; grpLoaded=true; grpErrMsg='';
+    if(draft){ draft.gno=0; draft.gwarn=false; }
+    grpSave(got);
+    if(draft) renderSetup();
+    toast('조편성 파일을 불러왔어요 · '+got.groups.length+'개 조');
+    return true;
+  }
+  try{
+    var fr=new FileReader();
+    fr.onload=function(){ fin(String(fr.result||''), file.name||''); };
+    fr.onerror=function(){ fin('',''); };
+    fr.readAsText(file);
+  }catch(e){
+    grpErrMsg='파일을 열지 못했어요 — 다시 골라 주세요';
+    if(draft) renderSetup();
+    return false;
+  }
+  return true;
+}
+
+/* 조 줄을 누르면 그 번호를 골라 둔다 (아직 세팅하지 않고 번호만 채운다) */
+function grpPick(no){
+  if(!draft||!(no>0)) return false;
+  draft.gno=no;
+  draft.gwarn=false;
+  grpErrMsg='';
+  renderSetup();
+  return true;
+}
+function coursesSig(cs){
+  var out=[];
+  for(var i=0;i<(cs||[]).length;i++){
+    var c=cs[i];
+    out.push(String(c&&typeof c==='object'?(c.key||''):(c||'')).toUpperCase());
+  }
+  return out.join('·');
+}
+
+/* 「이 조로 세팅」 — 적은(또는 누른) 조를 찾아 그 조만 스코어표에 넣는다 */
+function groupSetGo(){
+  if(!draft) return false;
+  if(!grpSrc||!grpSrc.groups.length){
+    grpErrMsg='조편성 파일을 먼저 불러와 주세요';
+    renderSetup();
+    return false;
+  }
+  captureDraft();
+  var el=$('grpNo');
+  var typed=el?String(el.value||'').trim():'';
+  var no=parseInt(typed||String(draft.gno||''),10);
+  if(!(no>0)){
+    grpErrMsg='조 번호를 적어 주세요 ('+grpRange(grpSrc)+' 중 하나)';
+    renderSetup();
+    return false;
+  }
+  var g=null;
+  for(var i=0;i<grpSrc.groups.length;i++){ if(grpSrc.groups[i].no===no){ g=grpSrc.groups[i]; break; } }
+  if(!g){
+    grpErrMsg='파일에 없는 조 번호예요 — '+grpRange(grpSrc)+' 중에서 골라 주세요';
+    renderSetup();
+    return false;
+  }
+  if(!g.players.length){
+    grpErrMsg=g.no+'조에는 이름이 없어요 — 다른 조를 골라 주세요';
+    renderSetup();
+    return false;
+  }
+  var ps=g.players.slice(0,4);
+  draft.count=ps.length;
+  for(var k=0;k<4;k++) draft.names[k]=ps[k]||'';
+  draft.gno=g.no;
+  if(grpSrc.venue) draft.custom=grpSrc.venue;
+  if(grpSrc.courses&&grpSrc.courses.length) draft.courses=grpSrc.courses.slice(0,4);
+  if(grpSrc.date) draft.date=grpSrc.date;
+  grpErrMsg='';
+  renderSetup();
+
+  /* 구장·코스가 달라져 지금 적은 타수가 지워질 자리면 바로 넣지 않고 「적용」을 한 번 더 누르게 한다 */
+  var v=venueByName(draft.custom);
+  var sameVenue=((v?v.id:'custom')===round.venueId)
+    && ((v?v.name:(String(draft.custom||'').replace(/\s+/g,' ').trim()||round.venueName))===round.venueName);
+  var sameCourses=coursesSig(draft.courses)===coursesSig(round.courses);
+  if(hasScores()&&!(sameVenue&&sameCourses)){
+    draft.gwarn=true;
+    renderSetup();
+    toast(g.no+'조를 채웠어요 · 확인하고 「적용」을 누르세요',3000);
+    return true;
+  }
+  draft.gwarn=false;
+  applySetup();
+  toast(g.no+'조를 세팅했어요 · '+ps.join('·')+(g.players.length>4?' (한 조 4명까지만)':''),3000);
+  return true;
+}
+
+/* =======================================================================
    설정 시트
    ======================================================================= */
 function openSetup(){
+  grpEnsure();
   draft={
     custom:(round.venueName||''),
     courses:round.courses.map(function(c){ return c.key; }),
     count:round.players.length,
     names:round.players.map(function(p){ return p.name; }),
-    date:round.date
+    date:round.date,
+    gno:0,
+    gwarn:false
   };
   while(draft.names.length<4) draft.names.push(DEF_NAMES[draft.names.length]||('동반자'+(draft.names.length+1)));
   renderSetup();
@@ -2161,6 +2550,12 @@ function captureDraft(){
   if(cn) draft.custom=String(cn.value||'');
   var dt=$('setupDate');
   if(dt&&dt.value) draft.date=dt.value;
+  /* 조편성 칸에 적은 조 번호도 다시 그려도 남게 */
+  var gn=$('grpNo');
+  if(gn){
+    var gv=parseInt(String(gn.value||'').trim(),10);
+    draft.gno=(gv>0)?gv:0;
+  }
 }
 
 /* 초안의 구장 이름을 지금 구조에 맞춘다 — 내장 구장 이름이면 그 구장, 아니면 직접 입력.
@@ -2212,6 +2607,11 @@ function renderSetup(){
   var order=builtin?builtin.order:CUSTOM_KEYS;
   var src=builtin?builtin.c:(venueCoursesByName(draft.custom)||venueById('custom').c);
   var html='';
+
+  /* 조편성 파일 — 니어4050 조편성에서 내보낸 파일로 한 조만 세팅 (맨 위에 두어
+     고른 조의 이름·구장·코스가 바로 아래 칸에 채워지는 것이 보이게) */
+  html+='<div class="sect">조편성 <span style="font-weight:400">— 파일에서 한 조만 골라 세팅</span></div>';
+  html+=renderGroupBox();
 
   /* 구장 — 3개 구장 선택 대신 이름을 직접 적고, 바로 아래에 직전 구장을 나열한다 */
   html+='<div class="sect">구장</div>';
@@ -4515,6 +4915,22 @@ function bind(){
     var c=e.target.closest?e.target.closest('[data-close]'):null;
     if(c){ closeSetup(); return; }
     captureDraft();
+    /* 조편성 파일 — 고르기·지우기·조 줄 누르기·이 조로 세팅 */
+    var gfile=e.target.closest?e.target.closest('[data-grpfile]'):null;
+    if(gfile){ var fi=$('grpFile'); if(fi&&fi.click) fi.click(); return; }
+    var gdel=e.target.closest?e.target.closest('[data-gdel]'):null;
+    if(gdel){
+      grpSrc=null; grpLoaded=true; grpErrMsg='';
+      grpSave(null);
+      if(draft){ draft.gno=0; draft.gwarn=false; }
+      renderSetup();
+      toast('불러온 조편성을 지웠어요');
+      return;
+    }
+    var gsw=e.target.closest?e.target.closest('[data-gsel]'):null;
+    if(gsw){ grpPick(parseInt(gsw.getAttribute('data-gsel'),10)); return; }
+    var gset=e.target.closest?e.target.closest('[data-gset]'):null;
+    if(gset){ groupSetGo(); return; }
     /* 지우개 — 구장명·동반자 이름을 한 번에 지운다 (입력 구조는 그대로 두고 글자만 비운다) */
     var clr=e.target.closest?e.target.closest('[data-clear]'):null;
     if(clr){
@@ -4702,6 +5118,13 @@ function bind(){
   $('setupSheet').addEventListener('touchcancel',function(){ dragCancel(); });
 
   $('btnApplySetup').addEventListener('click',applySetup);
+  /* 「조편성 파일 불러오기」가 여는 파일 칸 — 고르면 바로 읽어 조별 명단을 보여 준다 */
+  var grpFileEl=$('grpFile');
+  if(grpFileEl) grpFileEl.addEventListener('change',function(e){
+    var f=e&&e.target&&e.target.files?e.target.files:null;
+    if(f&&f.length) loadGroupingFile(f[0]);
+    try{ e.target.value=''; }catch(err){}
+  });
 
   /* 카드 */
   $('btnPng').addEventListener('click',function(){ savePng(round); });
@@ -4922,6 +5345,15 @@ window.__ps={
   venueHistAdd:venueHistAdd,
   venueHistRemoveAt:venueHistRemoveAt,
   setupDraft:function(){ return draft; },
+  groupParse:parseGroupingText,
+  groupLoad:loadGroupingFile,
+  groupSource:function(){ return grpSrc; },
+  groupPick:grpPick,
+  groupSet:groupSetGo,
+  groupRange:function(){ return grpRange(grpSrc); },
+  groupErr:function(){ return grpErrMsg; },
+  openSetup:openSetup,
+  closeSetup:closeSetup,
   openVoice:openVoice,
   closeVoice:closeVoice,
   openDraw:openDraw,
