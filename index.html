@@ -5191,12 +5191,15 @@ function bind(){
   $('newRoundSheet').addEventListener('click',function(e){
     var c=e.target.closest?e.target.closest('[data-nrclose]'):null;
     if(c){ closeNewRound(); return; }
-    if(e.target.id==='btnEraseOnly'){
+    /* 두 길은 글자부(<b>·<em>)를 눌러도 그 단추로 잡는다 — 손가락은 글자를 누른다 */
+    var er=e.target.closest?e.target.closest('#btnEraseOnly'):null;
+    if(er){
       closeNewRound();
       eraseAllScores();
       return;
     }
-    if(e.target.id==='btnFreshRound'){
+    var fr=e.target.closest?e.target.closest('#btnFreshRound'):null;
+    if(fr){
       closeNewRound();
       newRound();
     }
