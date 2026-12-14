@@ -323,9 +323,10 @@ table.vt tbody td{border-top:1px solid var(--line)}
 .b-bogey{color:var(--over)}
 .b-double,.b-triple{color:var(--red)}
 
-/* ---------- 스코어표 아래 동작 단추 (v1.11) ----------
+/* ---------- 스코어표 아래 동작 단추 (v1.12 — 다섯 개) ----------
    360px 폭에서도 두 칸씩 가지런히 놓이게 2열 격자를 쓴다.
-   「타수 전체 지우기」만 한 줄을 다 쓰고 붉은 글씨로 맨 아래에 둔다. */
+   1행 백업 저장 · 이미지로 저장 / 2행 카톡으로 공유 · 파일 불러오기 /
+   3행 「새 라운드」가 한 줄을 다 쓴다 (타수 지우기·새 판 시작은 그 안에서 고른다). */
 .acts{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:12px 0 4px}
 .acts .act{
   display:flex;align-items:center;justify-content:center;gap:5px;
@@ -337,9 +338,26 @@ table.vt tbody td{border-top:1px solid var(--line)}
 .acts .act.p{background:var(--green);border-color:var(--green);color:#FFFDF4;
   box-shadow:0 2px 10px rgba(21,92,54,.22)}
 .acts .act.wide{grid-column:1 / -1}
-.acts .act.red{color:var(--red);border-color:var(--red);background:transparent}
-.acts .act.red:active{background:rgba(185,59,43,.08)}
 .acthint{font-size:11.5px;color:var(--muted);line-height:1.5;padding:2px 2px 6px;text-align:center}
+/* ---------- 「새 라운드」 확인 시트 (v1.12) ----------
+   한 단추 안에서 두 길을 고른다 — 타수만 지우기 / 오늘 날짜로 새 라운드. */
+.nrnote{font-size:12.5px;color:var(--muted);line-height:1.55;margin:4px 2px 10px}
+.nrnote b{color:var(--ink);font-weight:800}
+.nropts{display:flex;flex-direction:column;gap:9px}
+.nropts button{
+  display:block;width:100%;min-height:58px;padding:10px 13px;border-radius:12px;text-align:left;
+  background:var(--sheet-2);border:1.5px solid var(--line)
+}
+.nropts button:active{background:var(--gold-soft);border-color:var(--gold-line)}
+.nropts button b{display:block;font-size:15px;font-weight:800;color:var(--ink);line-height:1.35}
+.nropts button em{
+  display:block;margin-top:3px;font-style:normal;font-size:11.5px;font-weight:600;
+  color:var(--muted);line-height:1.45
+}
+.nropts button.warn{border-color:var(--red)}
+.nropts button.warn b{color:var(--red)}
+.nropts button:disabled{opacity:.45}
+.sfoot .g.txtget{font-size:12.5px;white-space:nowrap;padding:0 4px}
 .hint{font-size:12px;color:var(--muted);padding:2px 2px 10px;line-height:1.5}
 
 /* ---------- records — 백업 목록 전용 (v1.11) ---------- */
@@ -874,21 +892,17 @@ table.vt tbody td{border-top:1px solid var(--line)}
     <div id="cardSummary"></div>
     <div class="card">
       <div id="cardBlocks"></div>
-      <!-- v1.11 — 예전 기록 탭에 있던 기능(백업·공유·파일)을 스코어표 아래로 모았다.
-           360px 폭에서도 두 칸씩 가지런히 놓이고, 맨 아래 「타수 전체 지우기」만 한 줄을 쓴다. -->
+      <!-- v1.12 — 스코어표 아래 동작 단추는 다섯 개로 추렸다.
+           1행: 백업 저장 | 이미지로 저장, 2행: 카톡으로 공유 | 파일 불러오기, 3행: 새 라운드(한 줄).
+           파일은 백업·내보내기·공유 모두 같은 .txt 한 가지로 오간다. -->
       <div class="acts" id="cardActs">
         <button class="act p" id="btnSaveRound" data-act="backup" type="button" aria-label="이 라운드를 백업으로 저장">백업 저장</button>
         <button class="act" id="btnPng" data-act="png" type="button" aria-label="스코어표를 이미지로 저장">이미지로 저장</button>
         <button class="act" id="btnKakaoShare" data-act="kakao" type="button" aria-label="이 라운드를 카톡으로 공유">카톡으로 공유</button>
-        <button class="act" id="btnFileSave" data-act="file" type="button" aria-label="이 라운드를 파일로 저장">파일로 저장</button>
         <button class="act" id="btnFileLoad" data-act="load" type="button" aria-label="스코어표 파일 불러오기">파일 불러오기</button>
-        <button class="act" id="btnNewRound" data-act="new" type="button" aria-label="새 라운드 시작">새 라운드</button>
-        <button class="act red wide" id="btnEraseAll" data-act="erase" type="button" aria-label="이번 라운드 타수 전체 지우기" title="이번 라운드 타수 전체 지우기">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>
-          타수 전체 지우기
-        </button>
+        <button class="act wide" id="btnNewRound" data-act="new" type="button" aria-label="새 라운드 시작">새 라운드</button>
       </div>
-      <div class="acthint" id="cardActHint">백업은 무한대로 쌓여요 · 기록 탭에서 눌러 불러옵니다</div>
+      <div class="acthint" id="cardActHint">백업은 .txt 한 가지 파일로 무한대로 쌓여요 · 기록 탭에서 눌러 불러옵니다</div>
       <input type="file" id="scoreFile" accept=".json,.txt,application/json,text/plain" hidden>
     </div>
   </section>
@@ -985,21 +999,27 @@ table.vt tbody td{border-top:1px solid var(--line)}
   </div>
 </div>
 
-<!-- ============ ERASE ALL SHEET (타수 전체 지우기 · 확인 한 번 더) ============ -->
-<div class="sheet" id="eraseAllSheet" hidden>
-  <div class="veil" data-eaclose="1"></div>
+<!-- ============ NEW ROUND SHEET (새 라운드 · 두 길 중에 고른다) ============ -->
+<div class="sheet" id="newRoundSheet" hidden>
+  <div class="veil" data-nrclose="1"></div>
   <div class="sbody">
     <div class="shd">
-      <span class="k">ERASE</span>
-      <span class="t">타수 전체 지우기</span>
-      <button class="x" data-eaclose="1" aria-label="닫기">✕</button>
+      <span class="k">NEW ROUND</span>
+      <span class="t">새 라운드</span>
+      <button class="x" data-nrclose="1" aria-label="닫기">✕</button>
     </div>
-    <div class="eawarn" id="eraseAllWarn">이번 라운드에 적은 타수를 모두 지웁니다.</div>
-    <p class="vnote">구장·코스·동반자 이름·날짜는 그대로 남아요. 지운 타수는 되돌릴 수 없어요.</p>
-    <div class="sfoot">
-      <button class="g" data-eaclose="1">취소</button>
-      <button class="p dangex" id="btnEraseAllGo" type="button">모두 지우기</button>
+    <p class="nrnote" id="newRoundNote">지금 라운드를 어떻게 할까요?</p>
+    <div class="nropts">
+      <button class="warn" id="btnEraseOnly" type="button" aria-label="날짜·구장·동반자는 두고 타수만 지우기">
+        <b>타수만 지우기</b>
+        <em>날짜·구장·동반자는 그대로 · 지운 타수는 한 번 되돌릴 수 있어요</em>
+      </button>
+      <button id="btnFreshRound" type="button" aria-label="오늘 날짜로 새 라운드 시작">
+        <b>오늘 날짜로 새 라운드</b>
+        <em>새 판으로 시작 · 지금 적은 타수는 비워집니다</em>
+      </button>
     </div>
+    <div class="sfoot"><button class="g" data-nrclose="1">취소</button></div>
   </div>
 </div>
 
@@ -1035,9 +1055,9 @@ table.vt tbody td{border-top:1px solid var(--line)}
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>
       </button>
     </div>
-    <p class="vnote">「카톡으로 공유」를 누르면 이 라운드의 결과 파일(.txt)이 카톡 대화방으로 넘어가요. 받은 사람이 「니어4050 조편성」 앱에서 그 파일을 모으면 함께 등수를 낼 수 있어요. 「파일로 저장」은 결과 파일(.json)을 폰에 남기는 길이에요.</p>
+    <p class="vnote">「카톡으로 공유」를 누르면 이 라운드의 결과 파일(.txt)이 카톡 대화방으로 넘어가요. 받은 사람이 「니어4050 조편성」 앱에서 그 파일을 모으면 함께 등수를 낼 수 있어요. 「기기에 파일 받기」는 같은 .txt 파일을 폰에 남기는 길이에요.</p>
     <div class="sfoot">
-      <button class="g" id="btnSavedFile" type="button">파일로 저장</button>
+      <button class="g txtget" id="btnSavedFile" type="button">기기에 파일(.txt) 받기</button>
       <button class="p" id="btnSavedKakao" type="button">카톡으로 공유</button>
     </div>
   </div>
@@ -1193,7 +1213,7 @@ var PAD_ADVANCE_MS=70;
 var HOLE_DONE_MS=200;
 var parHole=null;
 var draft=null;
-var newConfirm=false;
+var newConfirm=false;   /* 옛 판의 두 번 누름 확인 — v1.12 부터는 새 라운드 시트가 대신한다 */
 var logoImg=null;
 
 function $(id){ return document.getElementById(id); }
@@ -1247,8 +1267,9 @@ function storeKeys(){
    · 저장할 때는 IndexedDB 와 localStorage 에 함께 담는다(용량이 차면 localStorage 쪽만
      조용히 그만둔다). 그래서 지금 라운드는 피클 앱의 저장값으로도 그대로 남는다.
    · IndexedDB 가 없는 곳(사생활 보호 모드 등)에서는 예전처럼 localStorage 만 쓴다.
-   · 안드로이드 앱(APK)에서는 같은 백업을 Download/파크골프스코어표 폴더에도 .json 으로
+   · 안드로이드 앱(APK)에서는 같은 백업을 Download/파크골프스코어표 폴더에도 .txt 로
      남기고, 앱을 지웠다 다시 깔아도 그 폴더의 파일을 목록에 함께 보여 준다.
+     (예전 판이 남긴 .json 백업도 함께 읽는다 — listBackupFiles 가 둘 다 돌려준다)
    ======================================================================= */
 var REC_DB='park_scorecard_db', REC_STORE='backups', REC_DB_VER=1;
 var REC_FOLDER_NAME='파크골프스코어표';
@@ -1405,11 +1426,12 @@ function apkFolderReady(){
   var b=apkBridge();
   return !!(b&&typeof b.listBackupFiles==='function');
 }
-/* 파일 이름 — 날짜·구장·코스·id. id 가 들어 있어 폴더 파일과 앱 백업을 하나로 맞춘다 */
+/* 파일 이름 — 날짜·구장·코스·id. id 가 들어 있어 폴더 파일과 앱 백업을 하나로 맞춘다.
+   v1.12 부터 백업도 .txt 한 가지다 (내용은 예전처럼 라운드 JSON 문자열). */
 function backupFileName(r){
   var s='파크골프_백업_'+((r&&r.date)||todayISO())+'_'+((r&&r.venueName)||'')+'_'+
     ((r&&r.courses)?r.courses.map(function(c){ return c.key; }).join('-'):'')+'_'+((r&&r.id)||'');
-  return s.replace(/[\\/:*?"<>|\s]/g,'-').replace(/-+/g,'-')+'.json';
+  return s.replace(/[\\/:*?"<>|\s]/g,'-').replace(/-+/g,'-')+'.txt';
 }
 function backupIdFromName(name){
   var m=/(r\d{6,})/.exec(String(name||''));
@@ -1478,7 +1500,7 @@ function recFolderInit(){
   renderRecords();
   return true;
 }
-/* 백업 하나를 APK 폴더에 .json 으로도 남긴다 */
+/* 백업 하나를 APK 폴더에 .txt 로도 남긴다 */
 function apkSaveBackup(name,json){
   var b=apkBridge();
   if(!b) return false;
@@ -1486,8 +1508,8 @@ function apkSaveBackup(name,json){
   try{ data=b64Text(json); }catch(e){ data=''; }
   if(!data) return false;
   try{
-    if(typeof b.saveToFolder==='function') return !!b.saveToFolder(String(name),'application/json',data);
-    if(typeof b.saveFile==='function'){ b.saveFile(String(name),'application/json',data); return true; }
+    if(typeof b.saveToFolder==='function') return !!b.saveToFolder(String(name),'text/plain',data);
+    if(typeof b.saveFile==='function'){ b.saveFile(String(name),'text/plain',data); return true; }
   }catch(e){}
   return false;
 }
@@ -2999,8 +3021,10 @@ function setPar(p){
 }
 
 /* =======================================================================
-   타수 전체 지우기 — 이번 라운드에 적은 타수를 통째로 비운다.
-   구장·코스·동반자 이름·날짜는 그대로 두고, 확인 시트에서 한 번 더 누를 때만 지운다.
+   새 라운드 / 타수 전체 지우기 (v1.12)
+   본 화면의 「새 라운드」 단추 하나가 확인 시트를 열고, 그 안에서 두 길 중에 고른다.
+     ① 타수만 지우기 — 날짜·구장·동반자는 그대로, 타수만 비우고 한 번 되돌릴 수 있다
+     ② 오늘 날짜로 새 라운드 — 새 라운드 ID·오늘 날짜로 새 판
    ======================================================================= */
 function roundScoreStats(){
   var holes=0, filled=0;
@@ -3013,34 +3037,34 @@ function roundScoreStats(){
   }
   return {holes:holes, filled:filled, total:round.courses.length*9};
 }
-function openEraseAll(){
+function openNewRound(){
   if(!round) return false;
   var st=roundScoreStats();
-  var w=$('eraseAllWarn');
-  if(w){
+  var note=$('newRoundNote');
+  if(note){
     if(st.filled){
-      w.innerHTML='<b>'+round.courses.map(function(c){ return c.key; }).join('·')+'코스 '+st.total+'홀</b> 중 <b>'+st.holes+'홀</b>에 적힌 타수 <b>'+st.filled+'개</b>를 모두 지웁니다.';
+      note.innerHTML='<b>'+round.courses.map(function(c){ return c.key; }).join('·')+'코스 '+st.total+'홀</b> 중 <b>'+st.holes+'홀</b>에 적힌 타수 <b>'+st.filled+'개</b>가 있어요. 둘 중에 골라 주세요.';
     }else{
-      w.innerHTML='<b>'+round.courses.map(function(c){ return c.key; }).join('·')+'코스 '+st.total+'홀</b>에 지울 타수가 아직 없어요.';
+      note.innerHTML='아직 적은 타수가 없어요. 지금 구장·코스·동반자로 새 판을 시작할 수 있어요.';
     }
   }
-  var go=$('btnEraseAllGo');
-  if(go) go.disabled=!st.filled;
-  $('eraseAllSheet').hidden=false;
+  var er=$('btnEraseOnly');
+  if(er) er.disabled=!st.filled;
+  var s=$('newRoundSheet');
+  if(s) s.hidden=false;
   return true;
 }
-function closeEraseAll(){ var s=$('eraseAllSheet'); if(s) s.hidden=true; }
-/* 두 번째 누름 — 정말 모두 지운다. 지운 뒤 첫 홀부터 다시 적을 수 있게 1번홀로 돌아간다. */
+function closeNewRound(){ var s=$('newRoundSheet'); if(s) s.hidden=true; }
+/* ① 타수만 지우기 — 구장·코스·동반자·날짜는 그대로 두고 타수만 비운다. 되돌리기 한 번 */
 function eraseAllScores(){
   if(!round) return false;
   var st=roundScoreStats();
-  if(!st.filled){ closeEraseAll(); toast('지울 타수가 없어요'); return false; }
+  if(!st.filled){ toast('지울 타수가 없어요'); return false; }
   var prev={r:JSON.stringify(round), cur:{ci:curHole.ci,hi:curHole.hi}, filter:courseFilter, label:'타수 전체 지우기 전 기록으로'};
   round.scores={};
   round.savedAt=0;
   saveCurrent();
   voiceUndo=prev; voiceLast='타수 전체 지우기 전으로';
-  closeEraseAll();
   if(padTimer){ clearTimeout(padTimer); padTimer=null; }
   padBuf='';
   entry=null; $('entryView').hidden=true;
@@ -3054,7 +3078,7 @@ function eraseAllScores(){
 /* =======================================================================
    라운드 백업 저장 / 불러오기 / 지우기 / 새 라운드
    ======================================================================= */
-/* 이 라운드를 백업으로 — IndexedDB(무한대) + localStorage(한 벌) + APK 폴더(.json) */
+/* 이 라운드를 백업으로 — IndexedDB(무한대) + localStorage(한 벌) + APK 폴더(.txt) */
 function saveRound(){
   round.savedAt=Date.now();
   if(!round.id) round.id='r'+Date.now();
@@ -3150,7 +3174,6 @@ function newRound(){
     auto:round.auto
   });
   saveCurrent();
-  newConfirm=false;
   if(padTimer){ clearTimeout(padTimer); padTimer=null; }
   entry=null; $('entryView').hidden=true;
   courseFilter='all';
@@ -3366,7 +3389,7 @@ function loadScoreFile(file){
   toast('파일을 읽지 못했어요');
   return false;
 }
-/* 이 라운드를 파일로 저장 (.json) — APK 에서는 Download/파크골프스코어표 폴더에 담긴다 */
+/* 이 라운드를 파일로 내보낸다 (.txt) — APK 에서는 Download/파크골프스코어표 폴더에 담긴다 */
 function saveRoundFile(){
   return saveTeamFile(teamFromRound(round, shareName));
 }
@@ -4477,7 +4500,8 @@ function applyDraw(){
 }
 
 /* =======================================================================
-   조별 결과 나누기 — 우리 조 결과를 .txt(보낼 때)·.json(저장할 때) 파일로 주고받는다.
+   조별 결과 나누기 — 우리 조 결과를 .txt 한 가지 파일로 주고받는다.
+   (v1.12: 저장·내보내기·카톡 공유가 모두 .txt. 받아서 읽기는 .txt·.json 둘 다)
    앱도 서버도 거치지 않는다: 카톡으로 결과 파일을 주고받고, 모아서 전체 순위를 내는 일은
    「니어4050 조편성」 앱이 맡는다 (v1.10 — 스코어표는 내보내기까지만).
    ======================================================================= */
@@ -4512,14 +4536,11 @@ function teamFromRound(r,name){
 }
 /* ---------- 우리 조 결과 보내기 ---------- */
 var SHARE_TITLE='니어4050 파크골프 스코어표';
-/* 파일로 남길 때(「파일로 저장」)는 .json 그대로 — 예전 파일과도 그대로 맞물린다 */
-var TEAM_MIME='application/json';
-/* 카톡으로 보낼 때는 같은 JSON 내용을 .txt(text/plain)로 보낸다.
-   카톡은 .json 파일을 받지 않거나 조용히 무시하는 경우가 있고,
-   안드로이드 Chrome 의 공유 창도 application/json 이면 canShare 가 false 라
-   공유 창이 아예 안 열리고 다운로드로 빠져 버린다. .txt 는 둘 다 통과한다.
-   (받아서 불러오기는 .json·.txt 모두 읽는다 — 이름·종류만 다르고 내용은 같다) */
-var TEAM_MIME_TXT='text/plain';
+/* v1.12 — 백업 저장·내보내기·카톡 공유가 모두 같은 .txt 한 가지 파일로 오간다.
+   내용은 예전과 같은 라운드 JSON 문자열이고 확장자만 .txt 다.
+   (.json 은 안드로이드 Chrome 공유 창이 거절하거나 카톡이 막는 경우가 있었고,
+    폰 폴더에 두 종류가 섞이지 않게 한 가지로 맞췄다. 받아서 불러오기는 .txt·.json 둘 다 읽는다.) */
+var TEAM_MIME='text/plain';
 
 /* 조 한 줄 요약 — 구장·코스·사람·적은 타수 */
 function teamSummaryLine(t){
@@ -4551,23 +4572,22 @@ function shareMessageOf(t){
 }
 function teamFileName(t){
   var s='파크골프_조결과_'+((t.n||'').trim()?t.n+'_':'')+(t.venue||'')+'_'+t.courses.map(function(c){ return c.key; }).join('-')+'_'+t.date;
-  return s.replace(/[\\/:*?"<>|\s]/g,'-')+'.json';
+  return s.replace(/[\\/:*?"<>|\s]/g,'-')+'.txt';
 }
-/* 카톡으로 보내는 이름 — 같은 내용을 .txt 로 (카톡·Chrome 공유 창이 확실히 받는다) */
+/* 보내는 이름도 저장하는 이름도 같다 — 한 가지 .txt 파일 */
 function teamShareFileName(t){
-  return String(teamFileName(t||teamFromRound(round, shareName))).replace(/\.json$/i,'')+'.txt';
+  return teamFileName(t||teamFromRound(round, shareName));
 }
 function teamJsonOf(t){ return JSON.stringify(t||teamFromRound(round, shareName)); }
 
-/* 결과 파일을 폰에 내보낸다 — 미니앱에서는 이 자리에서 폰의 공유 창(카톡 포함)이 열린다
-   quiet 를 주면 안내(toast) 없이 저장만 한다 (공유가 막힌 브라우저의 대비책으로 부를 때)
-   asTxt 를 주면 카톡으로 보낼 파일(.txt·text/plain)로 만든다 — .json 은 카톡이 막는 경우가 있다.
-   (「파일로 저장」은 asTxt 없이 = .json — 앱이 그대로 다시 읽는 원본) */
-function saveTeamFile(t,quiet,asTxt){
+/* 결과 파일을 폰에 내보낸다 — 미니앱·웹앱에서는 <a download> 로, APK 에서는 주입 스크립트가 가로채
+   Download/파크골프스코어표 폴더에 .txt 로 담는다.
+   quiet 를 주면 안내(toast) 없이 저장만 한다 (공유가 막힌 브라우저의 대비책으로 부를 때) */
+function saveTeamFile(t,quiet){
   try{
     var team=t||teamFromRound(round, shareName);
-    var name=asTxt?teamShareFileName(team):teamFileName(team);
-    var blob=new Blob([teamJsonOf(team)],{type:asTxt?TEAM_MIME_TXT:TEAM_MIME});
+    var name=teamFileName(team);
+    var blob=new Blob([teamJsonOf(team)],{type:TEAM_MIME});
     var url=URL.createObjectURL(blob);
     var a=document.createElement('a');
     a.href=url; a.download=name; a.style.display='none';
@@ -4594,7 +4614,7 @@ function b64Text(s){
     return btoa(bin);
   }catch(e){ return ''; }
 }
-/* 카톡으로 공유 — 결과 파일 하나만 공유 창에 실어 보낸다 (이름·종류만 .txt / text/plain)
+/* 카톡으로 공유 — 결과 파일(.txt) 하나만 공유 창에 실어 보낸다
    ① APK 는 AndroidBridge.shareFile(안드로이드 공유 창)
    ② 폰 브라우저·웹앱은 navigator.share({files:[f]})
       — title·text 를 함께 실으면 카톡이 텍스트 공유로 오인해 파일을 버리고 글만 보낸다.
@@ -4606,7 +4626,7 @@ function shareTeam(t){
   try{
     if(window.AndroidBridge&&typeof window.AndroidBridge.shareFile==='function'){
       var data=b64Text(json);
-      if(data){ window.AndroidBridge.shareFile(name,TEAM_MIME_TXT,data,msg); return 'android'; }
+      if(data){ window.AndroidBridge.shareFile(name,TEAM_MIME,data,msg); return 'android'; }
     }
   }catch(e){}
   var nav=(typeof navigator!=='undefined')?navigator:null;
@@ -4614,7 +4634,7 @@ function shareTeam(t){
     var pack=null, can=true;
     try{
       if(typeof File==='function'){
-        var f=new File([json],name,{type:TEAM_MIME_TXT});
+        var f=new File([json],name,{type:TEAM_MIME});
         /* 카톡(Android)은 title·text 가 함께 오면 텍스트 공유로 보고 파일을 버린다 — 오직 files 만 */
         pack={files:[f]};
         if(typeof nav.canShare==='function') can=!!nav.canShare(pack);
@@ -4630,12 +4650,12 @@ function shareTeam(t){
         return 'share';
       }catch(e2){}
     }
-    /* ② 파일 공유가 막힌 브라우저 — 글만 보내면 등수를 낼 수 없으니 카톡으로 보낼 .txt 파일을 준비하고 알린다 */
-    saveTeamFile(team,true,true);
+    /* ② 파일 공유가 막힌 브라우저 — 글만 보내면 등수를 낼 수 없으니 .txt 파일을 준비하고 알린다 */
+    saveTeamFile(team,true);
     toast('이 브라우저는 파일 공유를 막고 있어요 · 보낼 파일을 준비했어요. 카톡에 파일로 붙여 보내 주세요');
     return 'file';
   }
-  saveTeamFile(team,false,true);
+  saveTeamFile(team,false);
   return 'file';
 }
 /* 공유 창이 파일을 거절했을 때 — 사용자가 닫은 것(AbortError)은 그냥 두고,
@@ -4643,7 +4663,7 @@ function shareTeam(t){
 function shareFileFailed(team,err){
   var n=(err&&err.name)||'';
   if(n==='AbortError') return;
-  saveTeamFile(team||teamFromRound(round,shareName),true,true);
+  saveTeamFile(team||teamFromRound(round,shareName),true);
   toast('공유 창을 열지 못했어요 · 보낼 파일을 준비했으니 카톡에 파일로 붙여 보내 주세요');
 }
 /* 지금 라운드(또는 넘긴 라운드)를 카톡으로 — name 을 넘기지 않으면 조 이름은 shareName */
@@ -4810,17 +4830,9 @@ function bind(){
   $('btnDrawKeep').addEventListener('click',function(){ keepDraw(); });
   $('btnDrawApply').addEventListener('click',function(){ applyDraw(); });
 
-  /* 타수 전체 지우기 — 스코어표 아래 단추 → 확인 시트 → 두 번째 누름에 지운다 */
-  var eraseAllBtn=$('btnEraseAll');
-  if(eraseAllBtn) eraseAllBtn.addEventListener('click',openEraseAll);
-  $('eraseAllSheet').addEventListener('click',function(e){
-    var c=e.target.closest?e.target.closest('[data-eaclose]'):null;
-    if(c){ closeEraseAll(); return; }
-  });
-  /* 지우기 단추는 시트 위임 대신 직접 건다 (두 번 불리지 않게 한 곳에서만) */
-  $('btnEraseAllGo').addEventListener('click',eraseAllScores);
+  /* (v1.12) 「새 라운드」 시트의 두 길은 위에서 직접 걸었으므로 여기 지우개 단추는 없다 */
 
-  /* 저장 직후 시트 — 카톡으로 보내기 · 파일로 저장 */
+  /* 저장 직후 시트 — 카톡으로 보내기 · 기기에 파일 받기 */
   $('savedSheet').addEventListener('click',function(e){
     var c=e.target.closest?e.target.closest('[data-svclose]'):null;
     if(c){ closeSavedShare(); return; }
@@ -5166,18 +5178,28 @@ function bind(){
     try{ e.target.value=''; }catch(err){}
   });
 
-  /* 스코어표 아래 동작 단추 (v1.11 — 기록 탭에 있던 기능을 모두 이 자리로) */
+  /* 스코어표 아래 동작 단추 (v1.12 — 다섯 개) */
   $('btnPng').addEventListener('click',function(){ savePng(round); });
   $('btnSaveRound').addEventListener('click',saveRound);
   $('btnKakaoShare').addEventListener('click',function(){ shareRoundNow(round); });
-  $('btnFileSave').addEventListener('click',saveRoundFile);
   $('btnFileLoad').addEventListener('click',function(){
     var fi=$('scoreFile');
     if(fi&&fi.click) fi.click();
   });
-  $('btnNewRound').addEventListener('click',function(){
-    if(hasScores()&&!newConfirm){ newConfirm=true; toast('한 번 더 누르면 지금 라운드가 비워집니다'); return; }
-    newRound();
+  /* 「새 라운드」 — 확인 시트를 열어 두 길(타수만 지우기 / 오늘 날짜로 새 라운드) 중에 고르게 한다 */
+  $('btnNewRound').addEventListener('click',function(){ openNewRound(); });
+  $('newRoundSheet').addEventListener('click',function(e){
+    var c=e.target.closest?e.target.closest('[data-nrclose]'):null;
+    if(c){ closeNewRound(); return; }
+    if(e.target.id==='btnEraseOnly'){
+      closeNewRound();
+      eraseAllScores();
+      return;
+    }
+    if(e.target.id==='btnFreshRound'){
+      closeNewRound();
+      newRound();
+    }
   });
   var scoreFileEl=$('scoreFile');
   if(scoreFileEl) scoreFileEl.addEventListener('change',function(e){
@@ -5309,6 +5331,10 @@ window.__ps={
   eraseHole:eraseHole,
   roundStats:roundScoreStats,
   eraseAllScores:eraseAllScores,
+  today:todayISO,
+  openNewRound:openNewRound,
+  closeNewRound:closeNewRound,
+  newRound:newRound,
   teamFromRound:teamFromRound,
   teamStats:teamStats,
   teamFileName:teamFileName,
