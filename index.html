@@ -323,31 +323,50 @@ table.vt tbody td{border-top:1px solid var(--line)}
 .b-bogey{color:var(--over)}
 .b-double,.b-triple{color:var(--red)}
 
-.bigbtn{
-  display:block;width:100%;height:50px;border-radius:12px;margin:2px 0 6px;
-  background:var(--green);color:#FFFDF4;font-size:15px;font-weight:700;
-  box-shadow:0 2px 10px rgba(21,92,54,.25)
+/* ---------- 스코어표 아래 동작 단추 (v1.11) ----------
+   360px 폭에서도 두 칸씩 가지런히 놓이게 2열 격자를 쓴다.
+   「타수 전체 지우기」만 한 줄을 다 쓰고 붉은 글씨로 맨 아래에 둔다. */
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:12px 0 4px}
+.acts .act{
+  display:flex;align-items:center;justify-content:center;gap:5px;
+  min-width:0;height:44px;padding:0 8px;border-radius:11px;
+  background:var(--sheet-2);border:1px solid var(--line);
+  font-size:13.5px;font-weight:700;color:var(--ink);white-space:nowrap
 }
+.acts .act:active{background:var(--gold-soft);border-color:var(--gold-line)}
+.acts .act.p{background:var(--green);border-color:var(--green);color:#FFFDF4;
+  box-shadow:0 2px 10px rgba(21,92,54,.22)}
+.acts .act.wide{grid-column:1 / -1}
+.acts .act.red{color:var(--red);border-color:var(--red);background:transparent}
+.acts .act.red:active{background:rgba(185,59,43,.08)}
+.acthint{font-size:11.5px;color:var(--muted);line-height:1.5;padding:2px 2px 6px;text-align:center}
 .hint{font-size:12px;color:var(--muted);padding:2px 2px 10px;line-height:1.5}
 
-/* ---------- records ---------- */
+/* ---------- records — 백업 목록 전용 (v1.11) ---------- */
 .recs{padding:11px 13px 0}
-.recacts{display:flex;gap:8px;margin-bottom:10px}
-.recacts button{flex:1 1 0;height:44px;border-radius:11px;font-size:13.5px;font-weight:700}
-.recacts .p{background:var(--green);color:#FFFDF4}
-.recacts .g{background:var(--sheet-2);border:1px solid var(--line)}
-.rec{margin-bottom:10px;background:var(--sheet);border:1px solid var(--line);border-radius:13px;padding:10px 12px;box-shadow:var(--sh)}
-.rech{display:flex;align-items:baseline;gap:7px;margin-bottom:6px}
-.recd{font-family:var(--f-num);font-size:15px;letter-spacing:.03em}
+.rechead{display:flex;align-items:baseline;gap:8px;margin-bottom:10px;padding:0 2px}
+.rechead b{font-size:14px;white-space:nowrap}
+.rechead b span{font-family:var(--f-num);color:var(--green);font-size:15px}
+.recwhere{margin-left:auto;min-width:0;font-size:11px;color:var(--muted);text-align:right;line-height:1.35;
+  overflow:hidden;text-overflow:ellipsis}
+.rec{position:relative;display:flex;align-items:center;gap:6px;margin-bottom:9px;
+  background:var(--sheet);border:1px solid var(--line);border-radius:13px;
+  padding:9px 8px 9px 12px;box-shadow:var(--sh);cursor:pointer}
+.rec:active{background:var(--gold-soft);border-color:var(--gold-line)}
+.recmain{flex:1 1 auto;min-width:0}
+.rech{display:flex;align-items:baseline;gap:7px;margin-bottom:4px}
+.recd{font-family:var(--f-num);font-size:14.5px;letter-spacing:.02em}
 .recv{font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .recm{margin-left:auto;font-family:var(--f-num);font-size:11.5px;color:var(--gold);letter-spacing:.06em}
-.recl{display:flex;flex-wrap:wrap;gap:5px 12px;font-size:12.5px;color:var(--muted);margin-bottom:8px}
-.recl b{font-family:var(--f-num);font-size:14px;color:var(--ink);font-weight:600}
-.recbtn{display:flex;flex-wrap:wrap;gap:6px}
-.recbtn button{flex:1 1 0;min-width:0;height:36px;border-radius:9px;font-size:12px;font-weight:600;
-  padding:0 4px;background:var(--paper);border:1px solid var(--line);white-space:nowrap}
-.recbtn button.danger{color:var(--red);border-color:var(--red)}
-.recbtn button.kakao{color:#3B1E1E;border-color:var(--gold-line);background:var(--gold-soft)}
+.recsrc{margin-left:5px;padding:1px 4px;border-radius:6px;vertical-align:1px;
+  font-size:10px;font-weight:700;color:var(--green);background:var(--gold-soft);border:1px solid var(--gold-line)}
+.recl{display:flex;flex-wrap:wrap;gap:3px 10px;margin-top:5px;font-size:12px;color:var(--muted)}
+.recl b{font-family:var(--f-num);font-size:13.5px;color:var(--ink);font-weight:600}
+.recdel{flex:0 0 auto;align-self:center;width:32px;height:38px;border-radius:9px;
+  background:transparent;border:1px solid var(--line);color:var(--muted);font-size:14px}
+.recdel:active{background:rgba(185,59,43,.08);border-color:var(--red);color:var(--red)}
+.recask{margin:0 0 10px;padding:11px 12px;border-radius:11px;line-height:1.55;
+  background:var(--gold-soft);border:1px solid var(--gold-line);font-size:12.5px;color:var(--ink)}
 .empty{padding:28px 8px;text-align:center;color:var(--muted);font-size:13px;line-height:1.7}
 
 /* ---------- sheet ---------- */
@@ -409,18 +428,6 @@ table.vt tbody td{border-top:1px solid var(--line)}
 }
 .eraseall svg{display:block;pointer-events:none;flex:0 0 auto;color:var(--red)}
 .eraseall:active{background:var(--gold-soft);border-color:var(--gold-line)}
-/* 스코어표 화면의 작은 도구 단추(타수 전체 지우기) */
-.cardtools{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;margin-top:10px}
-.tool{
-  display:flex;align-items:center;gap:5px;height:32px;padding:0 9px;border-radius:9px;
-  background:transparent;border:1px solid var(--line);white-space:nowrap;
-  font-size:11.5px;font-weight:700;color:var(--muted)
-}
-.tool svg{display:block;pointer-events:none;flex:0 0 auto}
-.tool:active{background:var(--gold-soft);border-color:var(--gold-line)}
-.tool.red{color:var(--red)}
-.tool.on{background:var(--green);border-color:var(--green);color:#FFFDF4}
-.tool.on svg{color:#FFFDF4}
 /* 확인 시트 안의 안내 */
 .eawarn{margin:2px 0 10px;padding:11px 12px;border-radius:11px;
   background:rgba(185,59,43,.08);border:1px solid var(--red);color:var(--ink);font-size:12.5px;line-height:1.55}
@@ -867,25 +874,32 @@ table.vt tbody td{border-top:1px solid var(--line)}
     <div id="cardSummary"></div>
     <div class="card">
       <div id="cardBlocks"></div>
-      <button class="bigbtn" id="btnPng">스코어표 이미지로 저장</button>
-      <div class="hint" id="pngHint">단톡방에 바로 올릴 수 있는 PNG로 저장돼요. 날짜·구장·코스·홀별 타수·합계·순위가 세로형 표로 함께 들어갑니다.</div>
-      <div class="cardtools">
-        <button class="tool red" id="btnEraseAll" type="button" aria-label="이번 라운드 타수 전체 지우기" title="이번 라운드 타수 전체 지우기">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>
+      <!-- v1.11 — 예전 기록 탭에 있던 기능(백업·공유·파일)을 스코어표 아래로 모았다.
+           360px 폭에서도 두 칸씩 가지런히 놓이고, 맨 아래 「타수 전체 지우기」만 한 줄을 쓴다. -->
+      <div class="acts" id="cardActs">
+        <button class="act p" id="btnSaveRound" data-act="backup" type="button" aria-label="이 라운드를 백업으로 저장">백업 저장</button>
+        <button class="act" id="btnPng" data-act="png" type="button" aria-label="스코어표를 이미지로 저장">이미지로 저장</button>
+        <button class="act" id="btnKakaoShare" data-act="kakao" type="button" aria-label="이 라운드를 카톡으로 공유">카톡으로 공유</button>
+        <button class="act" id="btnFileSave" data-act="file" type="button" aria-label="이 라운드를 파일로 저장">파일로 저장</button>
+        <button class="act" id="btnFileLoad" data-act="load" type="button" aria-label="스코어표 파일 불러오기">파일 불러오기</button>
+        <button class="act" id="btnNewRound" data-act="new" type="button" aria-label="새 라운드 시작">새 라운드</button>
+        <button class="act red wide" id="btnEraseAll" data-act="erase" type="button" aria-label="이번 라운드 타수 전체 지우기" title="이번 라운드 타수 전체 지우기">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>
           타수 전체 지우기
         </button>
       </div>
+      <div class="acthint" id="cardActHint">백업은 무한대로 쌓여요 · 기록 탭에서 눌러 불러옵니다</div>
+      <input type="file" id="scoreFile" accept=".json,.txt,application/json,text/plain" hidden>
     </div>
   </section>
 
-  <!-- ============ 기록 ============ -->
+  <!-- ============ 기록 — 백업 목록만 (v1.11) ============ -->
   <section id="viewRecords" hidden>
     <div class="recs">
-      <div class="recacts">
-        <button class="p" id="btnSaveRound">이 라운드 저장</button>
-        <button class="g" id="btnNewRound">새 라운드</button>
+      <div class="rechead">
+        <b>백업 <span id="recCount">0</span>개</b>
+        <span class="recwhere" id="recWhere">앱 저장소에 무한대로 쌓여요</span>
       </div>
-      <div class="hint" id="recHint"></div>
       <div id="recordList"></div>
     </div>
   </section>
@@ -989,13 +1003,30 @@ table.vt tbody td{border-top:1px solid var(--line)}
   </div>
 </div>
 
-<!-- ============ SAVED SHEET (기록 저장 직후 — 카톡으로 보내기 · 파일로 저장) ============ -->
+<!-- ============ REC ASK SHEET (백업 목록에서 누르면 — 불러오기/지우기 확인) ============ -->
+<div class="sheet" id="recAskSheet" hidden>
+  <div class="veil" data-rkclose="1"></div>
+  <div class="sbody">
+    <div class="shd">
+      <span class="k">BACKUP</span>
+      <span class="t" id="recAskTitle">이 백업을 불러올까요?</span>
+      <button class="x" data-rkclose="1" aria-label="닫기">✕</button>
+    </div>
+    <div class="recask" id="recAskBody"></div>
+    <div class="sfoot">
+      <button class="g" data-rkclose="1">취소</button>
+      <button class="p" id="btnRecAskGo" type="button">불러오기</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SAVED SHEET (백업 저장 직후 — 카톡으로 보내기 · 파일로 저장) ============ -->
 <div class="sheet" id="savedSheet" hidden>
   <div class="veil" data-svclose="1"></div>
   <div class="sbody">
     <div class="shd">
       <span class="k">SAVED</span>
-      <span class="t">기록에 저장했어요</span>
+      <span class="t">백업으로 저장했어요</span>
       <button class="x" data-svclose="1" aria-label="닫기">✕</button>
     </div>
     <p class="vnote" id="savedSummary" style="margin-top:2px">이번 라운드요.</p>
@@ -1162,8 +1193,6 @@ var PAD_ADVANCE_MS=70;
 var HOLE_DONE_MS=200;
 var parHole=null;
 var draft=null;
-var recConfirmDel=null;
-var recConfirmLoad=null;
 var newConfirm=false;
 var logoImg=null;
 
@@ -1206,6 +1235,261 @@ function storeKeys(){
   var a=[];
   try{ for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); if(k) a.push(k); } }catch(e){}
   return a;
+}
+
+/* =======================================================================
+   백업 저장소 (v1.11) — 끝없이 쌓고, 끝까지 남긴다
+
+   · 주 저장소는 IndexedDB(park_scorecard_db · store backups, keyPath id).
+     localStorage 는 5MB 가 한도라 라운드가 쌓이면 더 담지 못한다.
+   · 옛 판이 ps_round_<id> 에 남긴 기록은 처음 한 번 IndexedDB 로 옮겨 담는다.
+     옮긴 뒤에도 그 키는 지우지 않는다 — 둘 중 하나가 망가져도 기록은 남는다.
+   · 저장할 때는 IndexedDB 와 localStorage 에 함께 담는다(용량이 차면 localStorage 쪽만
+     조용히 그만둔다). 그래서 지금 라운드는 피클 앱의 저장값으로도 그대로 남는다.
+   · IndexedDB 가 없는 곳(사생활 보호 모드 등)에서는 예전처럼 localStorage 만 쓴다.
+   · 안드로이드 앱(APK)에서는 같은 백업을 Download/파크골프스코어표 폴더에도 .json 으로
+     남기고, 앱을 지웠다 다시 깔아도 그 폴더의 파일을 목록에 함께 보여 준다.
+   ======================================================================= */
+var REC_DB='park_scorecard_db', REC_STORE='backups', REC_DB_VER=1;
+var REC_FOLDER_NAME='파크골프스코어표';
+var REC_FOLDER_READ_MAX=40;              /* 목록에 처음 보여 줄 때 읽어 볼 폴더 파일 수 */
+var recDb=null, recDbState='idle';       /* idle | ready | off */
+var recMem=[];                           /* IndexedDB 에서 읽은 백업(라운드 객체) */
+var recMemReady=false;
+var recFolder=[];                        /* APK 폴더에서 읽은 백업(라운드 객체 + fileName) */
+var recFolderFiles=[];                   /* APK 폴더 파일 목록 */
+var recLocalFull=false;                  /* localStorage 5MB 가 찼다 */
+var recAsk=null;                         /* 확인 시트가 들고 있는 것 {mode,id,rec} */
+
+function recIdbAvailable(){
+  try{ return typeof indexedDB!=='undefined' && !!indexedDB && typeof indexedDB.open==='function'; }
+  catch(e){ return false; }
+}
+/* IndexedDB 를 연다. 성공하면 recDbState='ready', 막힌 곳이면 'off'. */
+function recDbOpen(cb){
+  if(recDbState!=='idle'){ if(cb) cb(recDbState==='ready'); return; }
+  if(!recIdbAvailable()){ recDbState='off'; if(cb) cb(false); return; }
+  var req=null, done=false;
+  function finish(ok){
+    if(done) return;
+    done=true;
+    recDbState=ok?'ready':'off';
+    if(cb) cb(ok);
+  }
+  try{ req=indexedDB.open(REC_DB,REC_DB_VER); }
+  catch(e){ recDbState='off'; if(cb) cb(false); return; }
+  req.onupgradeneeded=function(){
+    try{
+      var db=req.result;
+      if(db&&db.objectStoreNames&&!db.objectStoreNames.contains(REC_STORE))
+        db.createObjectStore(REC_STORE,{keyPath:'id'});
+    }catch(e){}
+  };
+  req.onsuccess=function(){
+    recDb=req.result||null;
+    try{
+      if(recDb) recDb.onversionchange=function(){ try{ recDb.close(); }catch(e){} recDb=null; recDbState='off'; };
+    }catch(e){}
+    finish(!!recDb);
+  };
+  req.onerror=function(){ finish(false); };
+  req.onblocked=function(){ finish(false); };
+}
+function recIdbPut(o){
+  if(recDbState!=='ready'||!recDb||!o||!o.id) return false;
+  try{
+    recDb.transaction(REC_STORE,'readwrite').objectStore(REC_STORE).put(o);
+    return true;
+  }catch(e){ return false; }
+}
+function recIdbDelete(id){
+  if(recDbState!=='ready'||!recDb||!id) return false;
+  try{
+    recDb.transaction(REC_STORE,'readwrite').objectStore(REC_STORE)['delete'](String(id));
+    return true;
+  }catch(e){ return false; }
+}
+/* IndexedDB 의 백업을 모두 읽어 cb(list) 로 — 키를 먼저 받고 하나씩 get 한다(getAll 이 없는 곳도 있다) */
+function recIdbAll(cb){
+  if(recDbState!=='ready'||!recDb){ if(cb) cb([]); return; }
+  var out=[];
+  function deliver(){ if(cb) cb(out.slice()); }
+  try{
+    var os=recDb.transaction(REC_STORE,'readonly').objectStore(REC_STORE);
+    var kreq=os.getAllKeys();
+    kreq.onerror=function(){ deliver(); };
+    kreq.onsuccess=function(){
+      var keys=(kreq.result||[]).slice();
+      if(!keys.length){ deliver(); return; }
+      var left=keys.length, sent=false;
+      function one(){
+        left--;
+        if(left<=0&&!sent){ sent=true; deliver(); }
+      }
+      for(var i=0;i<keys.length;i++){
+        (function(k){
+          var r=os.get(k);
+          r.onsuccess=function(){ var v=r.result; if(v) out.push(v); one(); };
+          r.onerror=function(){ one(); };
+        })(keys[i]);
+      }
+    };
+  }catch(e){ deliver(); }
+}
+/* 옛 판의 ps_round_<id> 기록을 IndexedDB 로 옮겨 담는다 (키는 그대로 둔다).
+   이미 IndexedDB 에 있는 id 는 건너뛰어, 열 때마다 다시 쓰지 않는다. */
+function recMigrateLocal(){
+  var ks=storeKeys(), moved=0, i;
+  var have={};
+  for(i=0;i<recMem.length;i++) have[String(recMem[i].id)]=1;
+  for(i=0;i<ks.length;i++){
+    var k=ks[i];
+    if(k.indexOf(K_REC)!==0) continue;
+    var raw=storeGet(k);
+    if(!raw) continue;
+    try{
+      var o=JSON.parse(raw);
+      if(!o||o.v!==1||!o.courses||!o.courses.length) continue;
+      if(!o.id) o.id=k.slice(K_REC.length);
+      if(have[String(o.id)]) continue;
+      if(recIdbPut(o)){ have[String(o.id)]=1; moved++; }
+    }catch(e){}
+  }
+  return moved;
+}
+/* 처음 열 때 한 번 — IndexedDB 를 열고, 목록을 읽고, 빠진 옛 기록만 옮겨 담는다 */
+function recInit(){
+  function finish(){ renderRecords(); recFolderInit(); }
+  recDbOpen(function(ok){
+    if(!ok){ recMemReady=true; finish(); return; }
+    recIdbAll(function(list){
+      recMem=list||[];
+      var moved=0;
+      try{ moved=recMigrateLocal(); }catch(e){ moved=0; }
+      if(!moved){ recMemReady=true; finish(); return; }
+      recIdbAll(function(list2){
+        recMem=list2||recMem;
+        recMemReady=true;
+        finish();
+      });
+    });
+  });
+}
+function recMemAdd(o){
+  if(!o||!o.id) return;
+  for(var i=0;i<recMem.length;i++){
+    if(String(recMem[i].id)===String(o.id)){ recMem[i]=o; return; }
+  }
+  recMem.push(o);
+}
+function recMemDel(id){
+  for(var i=0;i<recMem.length;i++){
+    if(String(recMem[i].id)===String(id)){ recMem.splice(i,1); return true; }
+  }
+  return false;
+}
+/* localStorage 에도 한 벌 — 용량(5MB)이 차면 조용히 그만둔다 */
+function recLocalMirror(o,json){
+  if(recLocalFull) return false;
+  var ok=storeSet(K_REC+o.id,json);
+  if(!ok) recLocalFull=true;
+  return ok;
+}
+
+/* ---------------- 안드로이드 앱(APK) 폴더 — Download/파크골프스코어표 ---------------- */
+function apkBridge(){
+  try{ return (typeof AndroidBridge!=='undefined'&&AndroidBridge)?AndroidBridge:null; }
+  catch(e){ return null; }
+}
+function apkFolderReady(){
+  var b=apkBridge();
+  return !!(b&&typeof b.listBackupFiles==='function');
+}
+/* 파일 이름 — 날짜·구장·코스·id. id 가 들어 있어 폴더 파일과 앱 백업을 하나로 맞춘다 */
+function backupFileName(r){
+  var s='파크골프_백업_'+((r&&r.date)||todayISO())+'_'+((r&&r.venueName)||'')+'_'+
+    ((r&&r.courses)?r.courses.map(function(c){ return c.key; }).join('-'):'')+'_'+((r&&r.id)||'');
+  return s.replace(/[\\/:*?"<>|\s]/g,'-').replace(/-+/g,'-')+'.json';
+}
+function backupIdFromName(name){
+  var m=/(r\d{6,})/.exec(String(name||''));
+  return m?m[1]:'';
+}
+function backupNameFromId(id){
+  for(var i=0;i<recFolderFiles.length;i++){
+    if(backupIdFromName(recFolderFiles[i].name)===String(id)) return recFolderFiles[i].name;
+  }
+  return '';
+}
+function apkListFiles(){
+  var b=apkBridge();
+  if(!b||typeof b.listBackupFiles!=='function') return [];
+  var raw='';
+  try{ raw=String(b.listBackupFiles()||''); }catch(e){ return []; }
+  if(!raw||raw==='null') return [];
+  var arr=null;
+  try{ arr=JSON.parse(raw); }catch(e){ return []; }
+  if(!arr||typeof arr.length!=='number') return [];
+  var out=[];
+  for(var i=0;i<arr.length;i++){
+    var o=arr[i];
+    if(!o||!o.name) continue;
+    out.push({name:String(o.name), size:parseInt(o.size,10)||0, mtime:parseInt(o.mtime,10)||0});
+  }
+  return out;
+}
+function apkReadFile(name){
+  var b=apkBridge();
+  if(!b||typeof b.readBackupFile!=='function') return '';
+  try{ return String(b.readBackupFile(String(name))||''); }catch(e){ return ''; }
+}
+function apkDeleteFile(name){
+  var b=apkBridge();
+  if(!b||typeof b.deleteBackupFile!=='function') return false;
+  try{ return !!b.deleteBackupFile(String(name)); }catch(e){ return false; }
+}
+/* APK 폴더의 백업을 목록에 함께 세운다 — 앱 저장소에 같은 id 가 없는 것만 읽는다(재설치 대비) */
+function recFolderInit(){
+  if(!apkFolderReady()) return false;
+  recFolderFiles=apkListFiles();
+  var known={}, i;
+  for(i=0;i<recMem.length;i++) known[String(recMem[i].id)]=1;
+  var want=[];
+  for(i=0;i<recFolderFiles.length;i++){
+    var id=backupIdFromName(recFolderFiles[i].name);
+    if(id&&known[id]) continue;
+    if(want.length>=REC_FOLDER_READ_MAX) break;
+    want.push(recFolderFiles[i]);
+  }
+  var got=[];
+  for(i=0;i<want.length;i++){
+    var txt=apkReadFile(want[i].name);
+    if(!txt) continue;
+    try{
+      var o=JSON.parse(txt);
+      if(!o||o.v!==1||!o.courses||!o.courses.length) continue;
+      if(!o.id) o.id=backupIdFromName(want[i].name)||('f'+want[i].name.length);
+      if(!o.savedAt&&want[i].mtime) o.savedAt=want[i].mtime*1000;
+      o.fileName=want[i].name;
+      got.push(o);
+    }catch(e){}
+  }
+  recFolder=got;
+  renderRecords();
+  return true;
+}
+/* 백업 하나를 APK 폴더에 .json 으로도 남긴다 */
+function apkSaveBackup(name,json){
+  var b=apkBridge();
+  if(!b) return false;
+  var data='';
+  try{ data=b64Text(json); }catch(e){ data=''; }
+  if(!data) return false;
+  try{
+    if(typeof b.saveToFolder==='function') return !!b.saveToFolder(String(name),'application/json',data);
+    if(typeof b.saveFile==='function'){ b.saveFile(String(name),'application/json',data); return true; }
+  }catch(e){}
+  return false;
 }
 
 /* =======================================================================
@@ -2768,41 +3052,91 @@ function eraseAllScores(){
 }
 
 /* =======================================================================
-   라운드 저장 / 불러오기 / 새 라운드
+   라운드 백업 저장 / 불러오기 / 지우기 / 새 라운드
    ======================================================================= */
+/* 이 라운드를 백업으로 — IndexedDB(무한대) + localStorage(한 벌) + APK 폴더(.json) */
 function saveRound(){
   round.savedAt=Date.now();
   if(!round.id) round.id='r'+Date.now();
-  storeSet(K_REC+round.id, JSON.stringify(round));
+  var copy=JSON.parse(JSON.stringify(round));
+  recMemAdd(copy);
+  var json=JSON.stringify(copy);
+  var inDb=recIdbPut(copy);
+  var inLocal=recLocalMirror(copy,json);
+  apkSaveBackup(backupFileName(copy),json);
   saveCurrent();
   renderRecords();
-  toast('기록에 저장했어요 · '+fmtShort(round.date)+' '+round.venueName);
+  if(!inDb&&!inLocal){
+    toast('백업을 저장하지 못했어요 · 저장 공간을 확인해 주세요',3200);
+    return false;
+  }
+  toast('백업으로 저장했어요 · '+fmtShort(copy.date)+' '+copy.venueName);
   /* 저장하자마자 단톡방으로 보낼 수 있게 — 저장 완료 시트에 「카톡으로 공유」 */
   openSavedShare(round);
   return true;
 }
-function loadRound(id){
-  var raw=storeGet(K_REC+id);
-  if(!raw){ toast('기록을 찾을 수 없어요'); return; }
-  try{
-    var o=JSON.parse(raw);
-    round=normalize(o);
-  }catch(e){ toast('기록을 읽지 못했어요'); return; }
+function findBackup(id){
+  var key=String(id===undefined||id===null?'':id);
+  for(var i=0;i<recMem.length;i++) if(String(recMem[i].id)===key) return recMem[i];
+  for(var j=0;j<recFolder.length;j++) if(String(recFolder[j].id)===key) return recFolder[j];
+  return null;
+}
+function findFolderFile(id){
+  var key=String(id);
+  for(var i=0;i<recFolder.length;i++){
+    if(String(recFolder[i].id)===key) return recFolder[i].fileName||'';
+  }
+  for(var j=0;j<recFolderFiles.length;j++){
+    if(recFolderFiles[j].name===key||backupIdFromName(recFolderFiles[j].name)===key) return recFolderFiles[j].name;
+  }
+  return '';
+}
+/* 백업(또는 파일에서 고른 스코어표)을 지금 스코어표로 — 확인을 누른 뒤에만 부른다 */
+function loadBackup(id,rec){
+  var o=rec||findBackup(id);
+  if(!o){
+    var raw=storeGet(K_REC+id);
+    if(raw){ try{ o=JSON.parse(raw); }catch(e){ o=null; } }
+  }
+  if(!o){
+    var fname=findFolderFile(id);
+    var txt=fname?apkReadFile(fname):'';
+    if(txt){ try{ o=JSON.parse(txt); }catch(e){ o=null; } }
+  }
+  if(!o){ toast('백업을 찾을 수 없어요'); return false; }
+  round=normalize(o);
   if(padTimer){ clearTimeout(padTimer); padTimer=null; }
+  padBuf='';
   entry=null; $('entryView').hidden=true;
   saveCurrent();
-  recConfirmLoad=null; recConfirmDel=null;
+  recAsk=null;
   courseFilter='all';
   setHole(0,0);
   renderAll();
   setView('card');
-  toast('불러왔어요 · '+fmtShort(round.date)+' '+round.venueName);
+  toast('백업을 불러왔어요 · '+fmtShort(round.date)+' '+round.venueName);
+  return true;
 }
+function loadRound(id){ return loadBackup(id,findBackup(id)); }
+/* 백업 하나 지우기 — IndexedDB·localStorage·APK 폴더에서 함께 지운다 */
 function deleteRecord(id){
-  storeDel(K_REC+id);
-  recConfirmDel=null;
+  var key=String(id);
+  recMemDel(key);
+  recIdbDelete(key);
+  storeDel(K_REC+key);
+  var name=backupNameFromId(key)||'';
+  for(var i=0;i<recFolder.length;i++){
+    if(String(recFolder[i].id)===key){
+      if(!name) name=recFolder[i].fileName||'';
+      recFolder.splice(i,1);
+      i--;
+    }
+  }
+  if(name) apkDeleteFile(name);
+  recAsk=null;
   renderRecords();
-  toast('기록을 삭제했어요');
+  toast('백업을 지웠어요');
+  return true;
 }
 function newRound(){
   var keys=round.courses.map(function(c){ return c.key; });
@@ -2826,17 +3160,34 @@ function newRound(){
   toast('새 라운드를 시작했어요');
 }
 
+/* 백업 목록 — IndexedDB(앱 저장소) · localStorage · APK 폴더를 하나로 합친다.
+   같은 백업(id)이 여러 곳에 있으면 가장 최근 savedAt 을 쓴다. */
 function readRecords(){
-  var out=[];
+  var map={}, order=[];
+  function add(o){
+    if(!o||o.v!==1||!o.courses||!o.courses.length) return;
+    var r=normalize(o);
+    var id=String(r.id||'');
+    if(!id) return;
+    var had=map[id];
+    if(had){
+      if((r.savedAt||0)>(had.savedAt||0)) map[id]=r;
+      return;
+    }
+    map[id]=r;
+    order.push(id);
+  }
+  var i;
+  for(i=0;i<recMem.length;i++) add(recMem[i]);
+  for(i=0;i<recFolder.length;i++) add(recFolder[i]);
   var ks=storeKeys();
-  for(var i=0;i<ks.length;i++){
+  for(i=0;i<ks.length;i++){
     var k=ks[i];
     if(k.indexOf(K_REC)!==0) continue;
-    try{
-      var o=JSON.parse(storeGet(k));
-      if(o&&o.v===1&&o.courses&&o.courses.length) out.push(normalize(o));
-    }catch(e){}
+    try{ add(JSON.parse(storeGet(k))); }catch(e){}
   }
+  var out=[];
+  for(i=0;i<order.length;i++) if(map[order[i]]) out.push(map[order[i]]);
   out.sort(function(a,b){
     var d=(b.savedAt||0)-(a.savedAt||0);
     if(d) return d;
@@ -2861,48 +3212,172 @@ function totalsOf(r,pi){
   return t;
 }
 
+/* 기록 탭 — 백업 목록 전용. 항목을 누르면 확인 시트 → 스코어표로 표기, ✕ 는 확인 후 삭제 */
 function renderRecords(){
   var list=readRecords();
-  var hint=$('recHint');
-  var done=allDone();
-  if(!list.length){
-    $('recordList').innerHTML='<div class="empty">저장된 라운드가 아직 없어요.<br>라운드를 마치면 <b>이 라운드 저장</b>을 눌러 보관하세요.</div>';
-  }else{
-    var html='';
-    for(var i=0;i<list.length;i++){
-      var r=list[i];
-      var tot=[];
-      for(var pi=0;pi<r.players.length;pi++){
-        var t=totalsOf(r,pi);
-        tot.push('<span>'+esc(r.players[pi].name)+' <b>'+(t.played?t.strokes:'–')+'</b></span>');
-      }
-      html+='<div class="rec">';
-      html+='<div class="rech"><span class="recd">'+fmtLong(r.date)+'</span>';
-      html+='<span class="recm">'+esc(r.courses.map(function(c){ return c.key; }).join('·'))+'</span></div>';
-      html+='<div class="recv">'+esc(r.venueName)+'</div>';
-      html+='<div class="recl">'+tot.join('')+'</div>';
-      var loadQ=(recConfirmLoad===r.id);
-      var delQ=(recConfirmDel===r.id);
-      if(loadQ) html+='<div class="hint" style="padding:0 0 6px">한 번 더 누르면 지금 입력 중인 라운드가 이 기록으로 바뀝니다.</div>';
-      html+='<div class="recbtn">';
-      html+='<button data-load="'+esc(r.id)+'">'+(loadQ?'한 번 더 누르기':'불러오기')+'</button>';
-      html+='<button class="kakao" data-reckakao="'+esc(r.id)+'" aria-label="'+esc(r.venueName)+' 라운드를 카톡으로 공유">카톡 공유</button>';
-      html+='<button data-recfile="'+esc(r.id)+'" aria-label="'+esc(r.venueName)+' 라운드를 파일로 저장">파일 저장</button>';
-      html+='<button data-recpng="'+esc(r.id)+'">이미지</button>';
-      html+='<button class="danger" data-del="'+esc(r.id)+'">'+(delQ?'정말 삭제?':'삭제')+'</button>';
-      html+='</div></div>';
-    }
-    $('recordList').innerHTML=html;
+  var cnt=$('recCount');
+  if(cnt) cnt.textContent=String(list.length);
+  var where=$('recWhere');
+  if(where){
+    where.textContent=apkFolderReady()
+      ? ('앱 저장소 + Download/'+REC_FOLDER_NAME)
+      : '앱 저장소에 무한대로 쌓여요';
   }
-  var h='';
-  if(!done) h='<b>'+esc(round.venueName)+'</b> 라운드가 아직 입력 중이에요. 저장해 두면 나중에 다시 불러올 수 있습니다.';
-  else h='모든 홀을 다 적었어요. 저장하고 이미지로 남겨 보세요.';
-  hint.innerHTML=h;
+  var box=$('recordList');
+  if(!box) return;
+  if(!list.length){
+    box.innerHTML='<div class="empty">아직 백업이 없어요.<br>스코어표에서 <b>「백업 저장」</b>을 누르면 여기에 하나씩 쌓입니다.</div>';
+    return;
+  }
+  var html='';
+  for(var i=0;i<list.length;i++){
+    var r=list[i];
+    var tot=[];
+    for(var pi=0;pi<r.players.length;pi++){
+      var t=totalsOf(r,pi);
+      tot.push('<span>'+esc(r.players[pi].name)+' <b>'+(t.played?t.strokes:'–')+'</b></span>');
+    }
+    var src=r.fileName?'<span class="recsrc">폴더</span>':'';
+    html+='<div class="rec" data-rec="'+esc(r.id)+'" role="button" tabindex="0" aria-label="'+esc(r.venueName)+' 백업을 스코어표에 불러오기">';
+    html+='<div class="recmain">';
+    html+='<div class="rech"><span class="recd">'+fmtLong(r.date)+'</span>';
+    html+='<span class="recm">'+esc(r.courses.map(function(c){ return c.key; }).join('·'))+'</span></div>';
+    html+='<div class="recv">'+esc(r.venueName)+src+'</div>';
+    html+='<div class="recl">'+tot.join('')+'</div>';
+    html+='</div>';
+    html+='<button class="recdel" data-del="'+esc(r.id)+'" type="button" aria-label="이 백업 지우기" title="이 백업 지우기">✕</button>';
+    html+='</div>';
+  }
+  box.innerHTML=html;
+}
+
+/* =======================================================================
+   백업 확인 시트 — 목록에서 누르면 한 번 물어보고 스코어표에 표기한다
+   mode: load(백업 불러오기) · del(지우기) · file(고른 파일 불러오기)
+   ======================================================================= */
+function backupSummary(r){
+  if(!r) return '';
+  return fmtLong(r.date)+' · '+r.venueName+' '+r.courses.map(function(c){ return c.key; }).join('·')+'코스';
+}
+function recAskOpen(mode,id,rec){
+  var r=rec||findBackup(id);
+  recAsk={mode:mode,id:String(id===undefined||id===null?'':id),rec:r||null};
+  var t=$('recAskTitle'), b=$('recAskBody'), go=$('btnRecAskGo');
+  var sum=r?'<b>'+esc(backupSummary(r))+'</b><br>':'';
+  if(mode==='del'){
+    if(t) t.textContent='이 백업을 지울까요?';
+    if(b) b.innerHTML=sum+'지운 백업은 되돌릴 수 없어요.'+(r&&r.fileName?' 폰 폴더의 파일도 함께 지웁니다.':'');
+    if(go){ go.className='p dangex'; go.textContent='지우기'; }
+  }else if(mode==='file'){
+    if(t) t.textContent='이 파일을 불러올까요?';
+    if(b) b.innerHTML=sum+'고른 파일의 스코어표로 지금 표를 바꿉니다.';
+    if(go){ go.className='p'; go.textContent='불러오기'; }
+  }else{
+    if(t) t.textContent='이 백업을 불러올까요?';
+    if(b) b.innerHTML=sum+'지금 적고 있는 스코어표가 이 백업으로 바뀝니다.';
+    if(go){ go.className='p'; go.textContent='불러오기'; }
+  }
+  var s=$('recAskSheet');
+  if(s) s.hidden=false;
+  return true;
+}
+function recAskClose(){
+  var s=$('recAskSheet');
+  if(s) s.hidden=true;
+  recAsk=null;
+}
+function recAskGo(){
+  var a=recAsk;
+  if(!a) return false;
+  recAskClose();
+  if(a.mode==='del') return deleteRecord(a.id);
+  return loadBackup(a.id,a.rec);
+}
+
+/* =======================================================================
+   스코어표 파일 불러오기 (.json · .txt)
+   · 이 앱이 저장한 라운드 파일(v===1)과 「니어4050 조편성」이 읽는 조 결과 파일을 모두 읽는다
+   ======================================================================= */
+function roundFromTeam(t){
+  var courses=(t.courses||[]).map(function(c,i){
+    var key=String((c&&c.key)||String.fromCharCode(65+i)).toUpperCase().slice(0,1)||'A';
+    var par=[], d=[];
+    for(var h=0;h<9;h++) par.push(parseInt(c&&c.par&&c.par[h],10)||3);
+    for(var h2=0;h2<9;h2++) d.push(parseInt(c&&c.d&&c.d[h2],10)||0);
+    return {key:key, name:String((c&&c.name)||(key+'코스')), par:par, d:d};
+  });
+  var players=(t.players||[]).map(function(p){ return {name:String((p&&p.name)||'').slice(0,12)||'동반자'}; });
+  var scores={};
+  for(var pi=0;pi<players.length&&pi<4;pi++){
+    var s=(t.players[pi]&&t.players[pi].s)||{};
+    for(var k in s){
+      if(!Object.prototype.hasOwnProperty.call(s,k)) continue;
+      var v=s[k];
+      if(!(typeof v==='number'&&v>0)) continue;
+      if(!scores[k]) scores[k]=[null,null,null,null];
+      scores[k][pi]=v;
+    }
+  }
+  var r={
+    v:1, id:'r'+Date.now(), date:t.date||todayISO(),
+    venueId:'custom', venueName:String(t.venue||'').replace(/\s+/g,' ').trim()||'불러온 스코어표',
+    courses:courses.length?courses:makeRound({venueId:'custom',courses:['A']}).courses,
+    players:players.length?players:[{name:DEF_NAMES[0]}],
+    scores:scores, auto:true, savedAt:0
+  };
+  return normalize(r);
+}
+/* 파일 글 → 라운드. 알아보지 못하면 null */
+function parseScoreFile(txt){
+  var s=String(txt===undefined||txt===null?'':txt).replace(/^\uFEFF/,'').trim();
+  if(!s) return null;
+  var o=null;
+  try{ o=JSON.parse(s); }catch(e){ o=null; }
+  if(!o||typeof o!=='object'){
+    try{ o=jsonObjectAt(s); }catch(e){ o=null; }
+  }
+  if(!o||typeof o!=='object') return null;
+  if(o.round&&typeof o.round==='object'&&o.round.v===1) o=o.round;
+  if(o.app==='NEAR4050'&&o.players) return roundFromTeam(o);
+  if(o.v===1&&o.courses&&o.courses.length) return normalize(o);
+  return null;
+}
+function loadScoreFile(file){
+  if(!file) return false;
+  var done=false;
+  function handle(txt){
+    if(done) return false;
+    done=true;
+    var o=null;
+    try{ o=parseScoreFile(txt); }catch(e){ o=null; }
+    if(!o){ toast('스코어표 파일을 알아보지 못했어요',3200); return false; }
+    return recAskOpen('file',o.id,o);
+  }
+  try{
+    if(typeof FileReader==='function'){
+      var fr=new FileReader();
+      fr.onload=function(){ handle(fr.result); };
+      fr.onerror=function(){ toast('파일을 읽지 못했어요'); };
+      fr.readAsText(file);
+      return true;
+    }
+  }catch(e){}
+  if(typeof file.text==='string') return handle(file.text);
+  toast('파일을 읽지 못했어요');
+  return false;
+}
+/* 이 라운드를 파일로 저장 (.json) — APK 에서는 Download/파크골프스코어표 폴더에 담긴다 */
+function saveRoundFile(){
+  return saveTeamFile(teamFromRound(round, shareName));
 }
 
 function renderAll(){
   if(!round) return;
-  renderHeader(); renderCard(); renderRecords();
+  renderHeader(); renderCard();
+  /* 백업 목록은 기록 탭을 보고 있을 때만 다시 그린다 — 타수를 넣을 때마다
+     쌓인 백업을 전부 읽어 오면 입력이 느려진다. 탭을 열 때(setView) 그린다. */
+  var rv=$('viewRecords');
+  if(!rv||!rv.hidden) renderRecords();
 }
 
 /* =======================================================================
@@ -4691,57 +5166,42 @@ function bind(){
     try{ e.target.value=''; }catch(err){}
   });
 
-  /* 카드 */
+  /* 스코어표 아래 동작 단추 (v1.11 — 기록 탭에 있던 기능을 모두 이 자리로) */
   $('btnPng').addEventListener('click',function(){ savePng(round); });
-
-  /* 기록 */
   $('btnSaveRound').addEventListener('click',saveRound);
+  $('btnKakaoShare').addEventListener('click',function(){ shareRoundNow(round); });
+  $('btnFileSave').addEventListener('click',saveRoundFile);
+  $('btnFileLoad').addEventListener('click',function(){
+    var fi=$('scoreFile');
+    if(fi&&fi.click) fi.click();
+  });
   $('btnNewRound').addEventListener('click',function(){
     if(hasScores()&&!newConfirm){ newConfirm=true; toast('한 번 더 누르면 지금 라운드가 비워집니다'); return; }
     newRound();
   });
+  var scoreFileEl=$('scoreFile');
+  if(scoreFileEl) scoreFileEl.addEventListener('change',function(e){
+    var f=e&&e.target&&e.target.files?e.target.files:null;
+    if(f&&f.length) loadScoreFile(f[0]);
+    try{ e.target.value=''; }catch(err){}
+  });
+
+  /* 기록 — 백업 목록(누르면 확인 → 스코어표 표기, ✕ 는 확인 → 삭제) */
   $('recordList').addEventListener('click',function(e){
     var t=e.target;
-    var lo=t.closest?t.closest('[data-load]'):null;
-    if(lo){
-      var id=lo.getAttribute('data-load');
-      if(recConfirmLoad===id) loadRound(id);
-      else { recConfirmLoad=id; recConfirmDel=null; renderRecords(); }
-      return;
-    }
-    var kk=t.closest?t.closest('[data-reckakao]'):null;
-    if(kk){
-      var kid=kk.getAttribute('data-reckakao');
-      var kraw=storeGet(K_REC+kid);
-      if(!kraw){ toast('기록을 찾을 수 없어요'); return; }
-      try{ shareTeam(teamFromRound(normalize(JSON.parse(kraw)), shareName)); }
-      catch(err){ toast('기록을 읽지 못했어요'); }
-      return;
-    }
-    var rf=t.closest?t.closest('[data-recfile]'):null;
-    if(rf){
-      var fid=rf.getAttribute('data-recfile');
-      var fraw=storeGet(K_REC+fid);
-      if(!fraw){ toast('기록을 찾을 수 없어요'); return; }
-      try{ saveTeamFile(teamFromRound(normalize(JSON.parse(fraw)), shareName)); }
-      catch(err){ toast('기록을 읽지 못했어요'); }
-      return;
-    }
-    var pg=t.closest?t.closest('[data-recpng]'):null;
-    if(pg){
-      var rid=pg.getAttribute('data-recpng');
-      var raw=storeGet(K_REC+rid);
-      if(!raw){ toast('기록을 찾을 수 없어요'); return; }
-      try{ savePng(normalize(JSON.parse(raw))); }catch(err){ toast('이미지를 만들지 못했어요'); }
-      return;
-    }
     var de=t.closest?t.closest('[data-del]'):null;
-    if(de){
-      var did=de.getAttribute('data-del');
-      if(recConfirmDel===did) deleteRecord(did);
-      else { recConfirmDel=did; recConfirmLoad=null; renderRecords(); }
-    }
+    if(de){ recAskOpen('del',de.getAttribute('data-del')); return; }
+    var row=t.closest?t.closest('[data-rec]'):null;
+    if(row){ recAskOpen('load',row.getAttribute('data-rec')); return; }
   });
+  var askSheet=$('recAskSheet');
+  if(askSheet){
+    askSheet.addEventListener('click',function(e){
+      var c=e.target.closest?e.target.closest('[data-rkclose]'):null;
+      if(c){ recAskClose(); return; }
+      if(e.target.id==='btnRecAskGo') recAskGo();
+    });
+  }
 }
 
 /* 동반자 이름 바꾸기 — 화면 안에서 직접 (prompt 는 앱에서 동작하지 않는다) */
@@ -4807,6 +5267,11 @@ function init(){
   renderAll();
   setView(vv==='records'?'records':'card');
 
+  /* v1.11 — 백업 저장소 열기: IndexedDB(무한대) → 옛 ps_round_ 기록 옮겨 담기 → APK 폴더 목록 합치기 */
+  var cHint=$('cardActHint');
+  if(cHint&&apkFolderReady()) cHint.textContent='백업·이미지·파일은 Download/'+REC_FOLDER_NAME+' 폴더에 담겨요';
+  recInit();
+
   /* 지금 화면 설정으로 그린다 (저장값이 있으면 그 배율·칸 높이 그대로) */
   readViewPrefs();
   applyView();
@@ -4851,6 +5316,29 @@ window.__ps={
   teamJson:teamJsonOf,
   shareFile:saveTeamFile,
   shareFailed:shareFileFailed,
+  /* v1.11 — 백업 목록·저장소·파일 불러오기 */
+  backups:readRecords,
+  backupSave:saveRound,
+  backupLoad:loadBackup,
+  backupDelete:deleteRecord,
+  backupFileName:backupFileName,
+  backupIdFromName:backupIdFromName,
+  findBackup:findBackup,
+  folderFiles:function(){ return recFolderFiles.slice(); },
+  folderBackups:function(){ return recFolder.slice(); },
+  folderRefresh:recFolderInit,
+  idbState:function(){ return recDbState; },
+  idbAll:recIdbAll,
+  recInit:recInit,
+  recAskOpen:recAskOpen,
+  recAskClose:recAskClose,
+  recAskGo:recAskGo,
+  recAsk:function(){ return recAsk; },
+  loadBackup:loadBackup,
+  loadScoreFile:loadScoreFile,
+  parseScoreFile:parseScoreFile,
+  roundFromTeam:roundFromTeam,
+  saveRoundFile:saveRoundFile,
   shareText:shareMessageOf,
   teamSummary:teamSummaryLine,
   shareTeam:shareTeam,
