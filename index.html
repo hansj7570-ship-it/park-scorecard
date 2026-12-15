@@ -137,6 +137,13 @@ body[data-nm="xlarge"]{--name-th:18px;--name-entry:clamp(17px,5.2vw,20px);--name
 }
 .opt.fit{border-color:var(--green);background:var(--green);color:#FFFDF4}
 .vnote{margin:9px 0 0;font-size:11.5px;color:var(--muted);line-height:1.5}
+/* ---------- 「이미지로 저장」 시트 — 스코어표 PNG 미리보기 + 기기에 저장 / 카톡으로 공유 (v1.13) ---------- */
+.pngprev{
+  margin-top:2px;padding:8px;border-radius:12px;
+  background:var(--sheet-2);border:1px solid var(--line);
+  max-height:46vh;overflow:auto;-webkit-overflow-scrolling:touch
+}
+.pngprev img{display:block;width:100%;height:auto;border-radius:8px}
 body[data-vh="small"] .cbtn:not(.empty){font-size:19px}
 body[data-vh="large"] .cbtn:not(.empty){font-size:23px}
 body[data-vh="small"] .hbtn,body[data-vh="small"] .pbtn{font-size:15px}
@@ -258,6 +265,20 @@ body[data-vh="large"] .pbtn{font-size:15px}
 .vtt{font-family:var(--f-head);font-size:16px;color:var(--green)}
 @media (prefers-color-scheme: dark){ .vtt{color:var(--ink)} }
 .vts{margin-left:auto;font-family:var(--f-num);font-size:12px;letter-spacing:.05em;color:var(--muted)}
+/* 코스 한 장 지우개·되돌리기 (v1.13) — 코스 제목 줄 맨 오른쪽 */
+.vtacts{display:flex;align-items:center;gap:6px;align-self:center}
+.vterase{
+  flex:0 0 auto;width:28px;height:28px;border-radius:9px;
+  display:flex;align-items:center;justify-content:center;
+  background:var(--sheet-2);border:1px solid var(--line);color:var(--muted)
+}
+.vterase:active{background:var(--gold-soft);color:var(--ink)}
+.vtundo{
+  flex:0 0 auto;height:28px;padding:0 9px;border-radius:9px;
+  background:var(--gold-soft);border:1px solid var(--gold-line);
+  font-family:var(--f-body);font-size:12px;font-weight:700;color:var(--ink);white-space:nowrap
+}
+.vtundo:active{filter:brightness(.96)}
 table.vt{width:100%;border-collapse:collapse;table-layout:fixed;font-family:var(--f-num)}
 table.vt th,table.vt td{padding:0;text-align:center;font-weight:400;white-space:nowrap;overflow:hidden}
 table.vt th.ch,table.vt td.ch{width:34px}
@@ -339,8 +360,8 @@ table.vt tbody td{border-top:1px solid var(--line)}
   box-shadow:0 2px 10px rgba(21,92,54,.22)}
 .acts .act.wide{grid-column:1 / -1}
 .acthint{font-size:11.5px;color:var(--muted);line-height:1.5;padding:2px 2px 6px;text-align:center}
-/* ---------- 「새 라운드」 확인 시트 (v1.12) ----------
-   한 단추 안에서 두 길을 고른다 — 타수만 지우기 / 오늘 날짜로 새 라운드. */
+/* ---------- 「새 라운드」 확인 시트 (v1.13)
+   한 길뿐이다 — 오늘 날짜로 새 판 시작. (코스별 타수 지우기는 스코어표 코스 칸의 지우개가 맡는다) */
 .nrnote{font-size:12.5px;color:var(--muted);line-height:1.55;margin:4px 2px 10px}
 .nrnote b{color:var(--ink);font-weight:800}
 .nropts{display:flex;flex-direction:column;gap:9px}
@@ -892,9 +913,12 @@ table.vt tbody td{border-top:1px solid var(--line)}
     <div id="cardSummary"></div>
     <div class="card">
       <div id="cardBlocks"></div>
-      <!-- v1.12 — 스코어표 아래 동작 단추는 다섯 개로 추렸다.
+      <!-- v1.13 — 스코어표 아래 동작 단추는 그대로 다섯 개다.
            1행: 백업 저장 | 이미지로 저장, 2행: 카톡으로 공유 | 파일 불러오기, 3행: 새 라운드(한 줄).
-           파일은 백업·내보내기·공유 모두 같은 .txt 한 가지로 오간다. -->
+           파일은 백업·내보내기·공유 모두 같은 .txt 한 가지로 오간다.
+           · 「백업 저장」은 누르면 바로 끝난다(앱 기록 + APK 폴더 .txt) — 저장 직후 뜨던 시트는 v1.13에서 없앴다.
+             라운드 .txt 를 카톡으로 보내는 길은 아래 「카톡으로 공유」 하나뿐이다.
+           · 「이미지로 저장」은 시트를 열어 스코어표 PNG 를 미리 보여 주고 「기기에 저장」·「카톡으로 공유」로 나뉜다. -->
       <div class="acts" id="cardActs">
         <button class="act p" id="btnSaveRound" data-act="backup" type="button" aria-label="이 라운드를 백업으로 저장">백업 저장</button>
         <button class="act" id="btnPng" data-act="png" type="button" aria-label="스코어표를 이미지로 저장">이미지로 저장</button>
@@ -999,7 +1023,7 @@ table.vt tbody td{border-top:1px solid var(--line)}
   </div>
 </div>
 
-<!-- ============ NEW ROUND SHEET (새 라운드 · 두 길 중에 고른다) ============ -->
+<!-- ============ NEW ROUND SHEET (새 라운드 — 한 길뿐) ============ -->
 <div class="sheet" id="newRoundSheet" hidden>
   <div class="veil" data-nrclose="1"></div>
   <div class="sbody">
@@ -1008,15 +1032,11 @@ table.vt tbody td{border-top:1px solid var(--line)}
       <span class="t">새 라운드</span>
       <button class="x" data-nrclose="1" aria-label="닫기">✕</button>
     </div>
-    <p class="nrnote" id="newRoundNote">지금 라운드를 어떻게 할까요?</p>
+    <p class="nrnote" id="newRoundNote">오늘 날짜로 새 판을 시작해요.</p>
     <div class="nropts">
-      <button class="warn" id="btnEraseOnly" type="button" aria-label="날짜·구장·동반자는 두고 타수만 지우기">
-        <b>타수만 지우기</b>
-        <em>날짜·구장·동반자는 그대로 · 지운 타수는 한 번 되돌릴 수 있어요</em>
-      </button>
       <button id="btnFreshRound" type="button" aria-label="오늘 날짜로 새 라운드 시작">
-        <b>오늘 날짜로 새 라운드</b>
-        <em>새 판으로 시작 · 지금 적은 타수는 비워집니다</em>
+        <b>새 라운드 시작</b>
+        <em>오늘 날짜로 새 판 · 지금 적은 타수는 비워집니다 (코스마다 지우개로 하나씩 지울 수도 있어요)</em>
       </button>
     </div>
     <div class="sfoot"><button class="g" data-nrclose="1">취소</button></div>
@@ -1040,25 +1060,20 @@ table.vt tbody td{border-top:1px solid var(--line)}
   </div>
 </div>
 
-<!-- ============ SAVED SHEET (백업 저장 직후 — 카톡으로 보내기 · 파일로 저장) ============ -->
-<div class="sheet" id="savedSheet" hidden>
-  <div class="veil" data-svclose="1"></div>
+<!-- ============ PNG SHEET (이미지로 저장 — 기기에 저장 · 카톡으로 공유) ============ -->
+<div class="sheet" id="pngSheet" hidden>
+  <div class="veil" data-pgclose="1"></div>
   <div class="sbody">
     <div class="shd">
-      <span class="k">SAVED</span>
-      <span class="t">백업으로 저장했어요</span>
-      <button class="x" data-svclose="1" aria-label="닫기">✕</button>
+      <span class="k">IMAGE</span>
+      <span class="t">스코어표 이미지</span>
+      <button class="x" data-pgclose="1" aria-label="닫기">✕</button>
     </div>
-    <p class="vnote" id="savedSummary" style="margin-top:2px">이번 라운드요.</p>
-    <div class="fld"><label>조 이름</label><input id="savedTeamName" type="text" maxlength="12" placeholder="예: 1조">
-      <button type="button" class="fclear" data-stclear="1" aria-label="조 이름 지우기" title="조 이름 지우기">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>
-      </button>
-    </div>
-    <p class="vnote">「카톡으로 공유」를 누르면 이 라운드의 결과 파일(.txt)이 카톡 대화방으로 넘어가요. 받은 사람이 「니어4050 조편성」 앱에서 그 파일을 모으면 함께 등수를 낼 수 있어요. 「기기에 파일 받기」는 같은 .txt 파일을 폰에 남기는 길이에요.</p>
+    <div class="pngprev"><img id="pngPrev" alt="스코어표 이미지 미리보기"></div>
+    <p class="vnote">「기기에 저장」은 이 스코어표를 PNG 사진으로 폰에 담고, 「카톡으로 공유」는 같은 사진을 카톡 대화방에 사진으로 바로 보내요. 받은 사람은 사진으로 보고, 필요하면 그 파일을 다시 열 수도 있어요.</p>
     <div class="sfoot">
-      <button class="g txtget" id="btnSavedFile" type="button">기기에 파일(.txt) 받기</button>
-      <button class="p" id="btnSavedKakao" type="button">카톡으로 공유</button>
+      <button class="g" id="btnPngSave" type="button">기기에 저장</button>
+      <button class="p" id="btnPngKakao" type="button">카톡으로 공유</button>
     </div>
   </div>
 </div>
@@ -2163,7 +2178,13 @@ function courseTable(ci){
   var c=round.courses[ci], n=round.players.length;
   var sp=sumArr(c.par);
   var h='<div class="vtwrap">';
-  h+='<div class="vthead"><span class="vtt">'+esc(c.name)+'</span><span class="vts">9홀 · PAR '+sp+'</span></div>';
+  h+='<div class="vthead"><span class="vtt">'+esc(c.name)+'</span><span class="vts">9홀 · PAR '+sp+'</span>';
+  /* v1.13 — 코스 제목 줄 오른쪽: 그 코스 타수만 지우는 지우개, 지운 뒤에는 그 자리에 「되돌리기」 */
+  h+='<span class="vtacts">';
+  if(courseUndo[ci]) h+='<button class="vtundo" data-cundo="'+ci+'" type="button" aria-label="'+esc(c.name)+' 지운 타수 되돌리기">↩ 되돌리기</button>';
+  h+='<button class="vterase" data-cerase="'+ci+'" type="button" aria-label="'+esc(c.name)+' 타수 지우기" title="'+esc(c.name)+' 타수 지우기">'+ERASER_SVG+'</button>';
+  h+='</span>';
+  h+='</div>';
   h+='<table class="vt"><thead><tr>';
   h+='<th class="ch">홀</th><th class="cp">PAR</th>';
   for(var pi=0;pi<n;pi++){
@@ -2985,6 +3006,7 @@ function applySetup(){
     savedAt:sameVenue?(round.savedAt||0):0
   };
   normalize(round);
+  courseUndo={};   /* 구장·코스가 바뀌면 코스 되돌리기 기록도 버린다 */
   saveCurrent();
   /* 적용한 구장은 「최근 구장」에 남긴다 (중복은 맨 위로) */
   venueHistAdd(round);
@@ -3021,10 +3043,8 @@ function setPar(p){
 }
 
 /* =======================================================================
-   새 라운드 / 타수 전체 지우기 (v1.12)
-   본 화면의 「새 라운드」 단추 하나가 확인 시트를 열고, 그 안에서 두 길 중에 고른다.
-     ① 타수만 지우기 — 날짜·구장·동반자는 그대로, 타수만 비우고 한 번 되돌릴 수 있다
-     ② 오늘 날짜로 새 라운드 — 새 라운드 ID·오늘 날짜로 새 판
+   새 라운드 (v1.13) — 확인 시트는 한 길뿐이다: 오늘 날짜로 새 판 시작.
+   타수 지우기는 라운드 전체가 아니라 코스 칸마다의 지우개(eraseCourse)로 옮겼다.
    ======================================================================= */
 function roundScoreStats(){
   var holes=0, filled=0;
@@ -3043,42 +3063,68 @@ function openNewRound(){
   var note=$('newRoundNote');
   if(note){
     if(st.filled){
-      note.innerHTML='<b>'+round.courses.map(function(c){ return c.key; }).join('·')+'코스 '+st.total+'홀</b> 중 <b>'+st.holes+'홀</b>에 적힌 타수 <b>'+st.filled+'개</b>가 있어요. 둘 중에 골라 주세요.';
+      note.innerHTML='<b>'+round.courses.map(function(c){ return c.key; }).join('·')+'코스 '+st.total+'홀</b> 중 <b>'+st.holes+'홀</b>에 적힌 타수 <b>'+st.filled+'개</b>가 비워지고, 오늘 날짜로 새 판을 시작해요. 구장·코스·동반자는 그대로 남아요.';
     }else{
-      note.innerHTML='아직 적은 타수가 없어요. 지금 구장·코스·동반자로 새 판을 시작할 수 있어요.';
+      note.innerHTML='아직 적은 타수가 없어요. 지금 구장·코스·동반자로 오늘 날짜의 새 판을 시작해요.';
     }
   }
-  var er=$('btnEraseOnly');
-  if(er) er.disabled=!st.filled;
   var s=$('newRoundSheet');
   if(s) s.hidden=false;
   return true;
 }
 function closeNewRound(){ var s=$('newRoundSheet'); if(s) s.hidden=true; }
-/* ① 타수만 지우기 — 구장·코스·동반자·날짜는 그대로 두고 타수만 비운다. 되돌리기 한 번 */
-function eraseAllScores(){
+
+/* =======================================================================
+   코스 한 장 지우개 (v1.13)
+   — 스코어표의 코스 제목 줄 맨 오른쪽 지우개를 누르면 **그 코스의 타수만** 비운다
+     (다른 코스·날짜·구장·동반자는 그대로).
+   — 지운 코스 칸에는 「되돌리기」가 떠서 방금 지운 타수를 그대로 되살린다.
+   ======================================================================= */
+var courseUndo={};   /* 코스 번호 → 지우기 전 그 코스 타수 {scores:{'A-1':[...]}, name:'A코스'} */
+function eraseCourse(ci){
   if(!round) return false;
-  var st=roundScoreStats();
-  if(!st.filled){ toast('지울 타수가 없어요'); return false; }
-  var prev={r:JSON.stringify(round), cur:{ci:curHole.ci,hi:curHole.hi}, filter:courseFilter, label:'타수 전체 지우기 전 기록으로'};
-  round.scores={};
+  var c=round.courses[ci];
+  if(!c) return false;
+  var saved={}, any=false;
+  for(var hi=1;hi<=9;hi++){
+    var k=c.key+'-'+hi;
+    var a=round.scores[k];
+    if(!a||!a.length) continue;
+    var copy=a.slice(), hit=false;
+    for(var i=0;i<copy.length;i++){ if(copy[i]!==null&&copy[i]!==undefined) hit=true; }
+    if(hit){ saved[k]=copy; any=true; }
+  }
+  if(!any){ toast(c.name+'에 지울 타수가 없어요'); return false; }
+  for(var k2 in saved) delete round.scores[k2];
+  courseUndo[ci]={scores:saved, name:c.name};
   round.savedAt=0;
   saveCurrent();
-  voiceUndo=prev; voiceLast='타수 전체 지우기 전으로';
   if(padTimer){ clearTimeout(padTimer); padTimer=null; }
   padBuf='';
   entry=null; $('entryView').hidden=true;
-  courseFilter='all';
-  setHole(0,0);
   renderAll();
-  toast('이번 라운드 타수를 모두 지웠어요 · 처음부터 다시 적어요',3200);
+  toast(c.name+' 타수를 지웠어요 · 그 칸의 「되돌리기」로 되살릴 수 있어요',3000);
   return true;
 }
+function undoEraseCourse(ci){
+  var u=courseUndo[ci];
+  if(!u||!round) return false;
+  for(var k in u.scores) round.scores[k]=u.scores[k];
+  delete courseUndo[ci];
+  round.savedAt=0;
+  saveCurrent();
+  renderAll();
+  toast(u.name+' 타수를 되살렸어요');
+  return true;
+}
+function canUndoCourse(ci){ return !!courseUndo[ci]; }
 
 /* =======================================================================
    라운드 백업 저장 / 불러오기 / 지우기 / 새 라운드
    ======================================================================= */
-/* 이 라운드를 백업으로 — IndexedDB(무한대) + localStorage(한 벌) + APK 폴더(.txt) */
+/* 이 라운드를 백업으로 — IndexedDB(무한대) + localStorage(한 벌) + APK 폴더(.txt)
+   v1.13 — 저장은 누르면 바로 끝난다. 저장 직후 뜨던 시트(카톡 공유·파일 받기)는
+   바깥 「카톡으로 공유」와 같은 일을 두 번 시키는 자리라 없앴다. 완료 토스트만 띄운다. */
 function saveRound(){
   round.savedAt=Date.now();
   if(!round.id) round.id='r'+Date.now();
@@ -3087,16 +3133,14 @@ function saveRound(){
   var json=JSON.stringify(copy);
   var inDb=recIdbPut(copy);
   var inLocal=recLocalMirror(copy,json);
-  apkSaveBackup(backupFileName(copy),json);
+  var inFolder=apkSaveBackup(backupFileName(copy),json);
   saveCurrent();
   renderRecords();
   if(!inDb&&!inLocal){
     toast('백업을 저장하지 못했어요 · 저장 공간을 확인해 주세요',3200);
     return false;
   }
-  toast('백업으로 저장했어요 · '+fmtShort(copy.date)+' '+copy.venueName);
-  /* 저장하자마자 단톡방으로 보낼 수 있게 — 저장 완료 시트에 「카톡으로 공유」 */
-  openSavedShare(round);
+  toast('백업으로 저장했어요 · '+fmtShort(copy.date)+' '+copy.venueName+(inFolder?' · '+REC_FOLDER_NAME+' 폴더에도 담았어요':''),3000);
   return true;
 }
 function findBackup(id){
@@ -3129,6 +3173,7 @@ function loadBackup(id,rec){
   }
   if(!o){ toast('백업을 찾을 수 없어요'); return false; }
   round=normalize(o);
+  courseUndo={};   /* 다른 백업을 불러왔으니 코스 되돌리기 기록은 버린다 */
   if(padTimer){ clearTimeout(padTimer); padTimer=null; }
   padBuf='';
   entry=null; $('entryView').hidden=true;
@@ -3173,6 +3218,7 @@ function newRound(){
     date:todayISO(),
     auto:round.auto
   });
+  courseUndo={};   /* 새 판이니 코스 되돌리기 기록도 버린다 */
   saveCurrent();
   if(padTimer){ clearTimeout(padTimer); padTimer=null; }
   entry=null; $('entryView').hidden=true;
@@ -3669,14 +3715,9 @@ function fileNameFor(r){
   var s='파크골프_스코어_'+r.venueName+'_'+r.courses.map(function(c){ return c.key; }).join('-')+'_'+r.date;
   return s.replace(/[\\/:*?"<>|\s]/g,'-')+'.png';
 }
-function savePng(r){
-  r=r||round;
+/* PNG 파일 하나를 폰에 담는다 — 앵커 다운로드(APK 는 SHIM 이 가로채 전용 폴더에 쓴다) */
+function savePngBlob(blob,name,quiet){
   try{
-    var cv=buildCardCanvas(r);
-    var url=cv.toDataURL('image/png');
-    var blob=dataUrlToBlob(url);
-    if(!blob){ toast('이미지를 만들지 못했어요'); return false; }
-    var name=fileNameFor(r);
     var ourl=URL.createObjectURL(blob);
     var a=document.createElement('a');
     a.href=ourl;
@@ -3688,12 +3729,97 @@ function savePng(r){
       try{ document.body.removeChild(a); }catch(e){}
       try{ URL.revokeObjectURL(ourl); }catch(e){}
     },4000);
-    toast('스코어표 이미지를 저장했어요');
+    if(!quiet) toast('스코어표 이미지를 저장했어요');
     return true;
+  }catch(e){
+    if(!quiet) toast('이미지를 만들지 못했어요');
+    return false;
+  }
+}
+function savePng(r){
+  r=r||round;
+  try{
+    var cv=buildCardCanvas(r);
+    var url=cv.toDataURL('image/png');
+    var blob=dataUrlToBlob(url);
+    if(!blob){ toast('이미지를 만들지 못했어요'); return false; }
+    return savePngBlob(blob,fileNameFor(r),false);
   }catch(e){
     toast('이미지를 만들지 못했어요');
     return false;
   }
+}
+
+/* =======================================================================
+   「이미지로 저장」 시트 (v1.13) — 스코어표 PNG 미리보기 + 기기에 저장 / 카톡으로 공유
+   · 이미지 스스로를 카톡으로 보낼 수 있게, 시트 안에 두 길을 둔다.
+   ======================================================================= */
+var pngFor=null;
+function openPngSheet(r){
+  r=r||round;
+  if(!r) return false;
+  var url='';
+  try{ url=buildCardCanvas(r).toDataURL('image/png'); }catch(e){ url=''; }
+  if(!url){ toast('이미지를 만들지 못했어요'); return false; }
+  pngFor={url:url, name:fileNameFor(r)};
+  var im=$('pngPrev');
+  if(im) im.src=url;
+  var s=$('pngSheet');
+  if(s) s.hidden=false;
+  return true;
+}
+function closePngSheet(){ var s=$('pngSheet'); if(s) s.hidden=true; }
+/* 시트의 「기기에 저장」 — 지금처럼 PNG 파일로 담는다 (APK 는 전용 폴더) */
+function savePngNow(){ return savePng(round); }
+/* 시트의 「카톡으로 공유」 — 스코어표 PNG 사진 자체를 공유 창에 실어 보낸다
+   ① APK 웹뷰는 AndroidBridge.shareFile(이름, 'image/png', base64) — 안드로이드가 종류를 image/png 로
+      넘겨 카톡에 사진으로 바로 올라간다.
+   ② 폰 브라우저·웹앱은 navigator.share({files:[png]}) — 카톡이 텍스트 공유로 오인하지 않게 files 만 싣는다.
+   ③ 둘 다 막히면 PNG 를 기기에 저장해 두고, 카톡에 사진으로 붙이라고 알린다. */
+function sharePng(r){
+  r=r||round;
+  if(!r) return 'none';
+  var url='', blob=null, name='';
+  try{
+    url=buildCardCanvas(r).toDataURL('image/png');
+    blob=dataUrlToBlob(url);
+    name=fileNameFor(r);
+  }catch(e){ blob=null; }
+  if(!blob||!url){ toast('이미지를 만들지 못했어요'); return 'none'; }
+  try{
+    if(window.AndroidBridge&&typeof window.AndroidBridge.shareFile==='function'){
+      var cut=url.indexOf(',');
+      var b64=cut>=0?url.slice(cut+1):'';
+      if(b64){ window.AndroidBridge.shareFile(name,'image/png',b64,''); return 'android'; }
+    }
+  }catch(e){}
+  var nav=(typeof navigator!=='undefined')?navigator:null;
+  if(nav&&typeof nav.share==='function'&&typeof File==='function'){
+    var pack=null, can=true;
+    try{
+      pack={files:[new File([blob],name,{type:'image/png'})]};
+      if(typeof nav.canShare==='function') can=!!nav.canShare(pack);
+    }catch(e1){ pack=null; }
+    if(pack&&can){
+      try{
+        var pr=nav.share(pack);
+        if(pr&&typeof pr.then==='function'){
+          pr.then(function(){},function(err){ sharePngFailed(blob,name,err); });
+        }
+        return 'share';
+      }catch(e2){}
+    }
+  }
+  savePngBlob(blob,name,true);
+  toast('이 화면에서는 사진 공유를 막고 있어요 · 스코어표 이미지를 저장했으니 카톡에 사진으로 붙여 보내 주세요',3600);
+  return 'file';
+}
+/* 공유 창이 사진을 거절했을 때 — 사용자가 닫은 것(AbortError)은 그냥 두고, 막힌 경우에만 저장해 준다 */
+function sharePngFailed(blob,name,err){
+  var n=(err&&err.name)||'';
+  if(n==='AbortError') return;
+  savePngBlob(blob,name,true);
+  toast('공유 창을 열지 못했어요 · 스코어표 이미지를 저장했으니 카톡에 사진으로 붙여 보내 주세요',3600);
 }
 
 /* =======================================================================
@@ -4671,38 +4797,9 @@ function shareRoundNow(r,name){
   return shareTeam(teamFromRound(r||round, name===undefined?shareName:name));
 }
 
-/* ---------- 저장 직후 시트 — 카톡으로 공유 · 파일로 저장 ---------- */
-var savedFor=null;
-function openSavedShare(r){
-  savedFor=r||round;
-  if(!savedFor) return false;
-  var t=teamFromRound(savedFor, shareName);
-  var el=$('savedSummary');
-  if(el) el.textContent=teamSummaryLine(t);
-  var nm=$('savedTeamName');
-  if(nm) nm.value=shareName;
-  var s=$('savedSheet');
-  if(s) s.hidden=false;
-  return true;
-}
-function closeSavedShare(){ var s=$('savedSheet'); if(s) s.hidden=true; savedFor=null; }
-/* 시트의 조 이름 칸 — 적는 대로 기억해 두었다가 보내는 파일에 붙인다 */
-function setSavedTeamName(v){
-  writeTeamName(v);
-  var t=teamFromRound(savedFor||round, shareName);
-  var el=$('savedSummary');
-  if(el) el.textContent=teamSummaryLine(t);
-  return shareName;
-}
-function shareSavedRound(){
-  var via=shareTeam(teamFromRound(savedFor||round, shareName));
-  /* 공유 창이 열렸을 때만 닫는다 — 파일로 저장했으면 한 번 더 보낼 수 있게 열어 둔다 */
-  if(via==='android'||via==='share') closeSavedShare();
-  return via;
-}
-function saveSavedRound(){
-  return saveTeamFile(teamFromRound(savedFor||round, shareName));
-}
+/* ---------- (v1.13) 저장 직후 시트는 없앴다 — 백업 저장은 바로 끝나고,
+   라운드 .txt 를 카톡으로 보내는 길은 스코어표 아래 「카톡으로 공유」 하나뿐이다.
+   스코어표 그림을 보내는 길은 「이미지로 저장」 시트 안의 「카톡으로 공유」가 맡는다. ---------- */
 
 /* 조마다 사람별 합계·코스별 합계·홀별 타수·PAR 대비 (동타 가르기용 프로필 포함) */
 function teamStats(t){
@@ -4746,7 +4843,7 @@ function bind(){
     renderCard();
   });
 
-  /* 세로형 표 — 칸 누르기 */
+  /* 세로형 표 — 칸 누르기 (코스 제목 줄의 지우개·되돌리기도 여기서 받는다) */
   $('cardBlocks').addEventListener('click',function(e){
     var t=e.target;
     var ce=t.closest?t.closest('[data-cell]'):null;
@@ -4755,6 +4852,11 @@ function bind(){
       openEntry(parseInt(a[0],10),parseInt(a[1],10),parseInt(a[2],10));
       return;
     }
+    /* v1.13 — 코스 한 장 지우개 · 그 코스 칸의 되돌리기 */
+    var un=t.closest?t.closest('[data-cundo]'):null;
+    if(un){ undoEraseCourse(parseInt(un.getAttribute('data-cundo'),10)); return; }
+    var er=t.closest?t.closest('[data-cerase]'):null;
+    if(er){ eraseCourse(parseInt(er.getAttribute('data-cerase'),10)); return; }
     var oe=t.closest?t.closest('[data-open]'):null;
     if(oe){
       var b=oe.getAttribute('data-open').split('-');
@@ -4774,7 +4876,7 @@ function bind(){
   /* 요약 — 이미지 저장 · 말로 넣기 되돌리기 */
   $('cardSummary').addEventListener('click',function(e){
     var b=e.target.closest?e.target.closest('#btnPngMini'):null;
-    if(b){ savePng(round); return; }
+    if(b){ openPngSheet(round); return; }
     var u=e.target.closest?e.target.closest('#btnVoiceUndo'):null;
     if(u){ undoVoice(); return; }
   });
@@ -4832,25 +4934,18 @@ function bind(){
 
   /* (v1.12) 「새 라운드」 시트의 두 길은 위에서 직접 걸었으므로 여기 지우개 단추는 없다 */
 
-  /* 저장 직후 시트 — 카톡으로 보내기 · 기기에 파일 받기 */
-  $('savedSheet').addEventListener('click',function(e){
-    var c=e.target.closest?e.target.closest('[data-svclose]'):null;
-    if(c){ closeSavedShare(); return; }
-    var clr=e.target.closest?e.target.closest('[data-stclear]'):null;
-    if(clr){
-      var nm=$('savedTeamName');
-      if(nm){ nm.value=''; if(nm.focus) nm.focus(); }
-      setSavedTeamName('');
-      return;
-    }
+  /* 저장 직후 시트는 v1.13 에서 없앴다 (백업 저장은 바로 끝난다) */
+  /* 「이미지로 저장」 시트 — 기기에 저장 · 카톡으로 공유 */
+  var pngSheetEl=$('pngSheet');
+  if(pngSheetEl) pngSheetEl.addEventListener('click',function(e){
+    var c=e.target.closest?e.target.closest('[data-pgclose]'):null;
+    if(c){ closePngSheet(); return; }
   });
-  /* 시트 바닥 단추·조 이름 칸은 직접 건다 (위임이 막히는 웹뷰에서도 바로 동작하게) */
-  var savedK=$('btnSavedKakao');
-  if(savedK) savedK.addEventListener('click',shareSavedRound);
-  var savedF=$('btnSavedFile');
-  if(savedF) savedF.addEventListener('click',saveSavedRound);
-  var savedNm=$('savedTeamName');
-  if(savedNm) savedNm.addEventListener('input',function(){ setSavedTeamName(savedNm.value); });
+  /* 시트 바닥 단추는 직접 건다 (위임이 막히는 웹뷰에서도 바로 동작하게) */
+  var pngS=$('btnPngSave');
+  if(pngS) pngS.addEventListener('click',savePngNow);
+  var pngK=$('btnPngKakao');
+  if(pngK) pngK.addEventListener('click',function(){ sharePng(round); });
   /* 홀 입력 화면 */
   $('btnEntryBack').addEventListener('click',closeEntry);
   $('btnEraseHole').addEventListener('click',eraseHole);
@@ -5178,26 +5273,20 @@ function bind(){
     try{ e.target.value=''; }catch(err){}
   });
 
-  /* 스코어표 아래 동작 단추 (v1.12 — 다섯 개) */
-  $('btnPng').addEventListener('click',function(){ savePng(round); });
+  /* 스코어표 아래 동작 단추 (v1.13 — 다섯 개) */
+  $('btnPng').addEventListener('click',function(){ openPngSheet(round); });
   $('btnSaveRound').addEventListener('click',saveRound);
   $('btnKakaoShare').addEventListener('click',function(){ shareRoundNow(round); });
   $('btnFileLoad').addEventListener('click',function(){
     var fi=$('scoreFile');
     if(fi&&fi.click) fi.click();
   });
-  /* 「새 라운드」 — 확인 시트를 열어 두 길(타수만 지우기 / 오늘 날짜로 새 라운드) 중에 고르게 한다 */
+  /* 「새 라운드」 — 확인 시트는 한 길뿐: 오늘 날짜로 새 판 시작 */
   $('btnNewRound').addEventListener('click',function(){ openNewRound(); });
   $('newRoundSheet').addEventListener('click',function(e){
     var c=e.target.closest?e.target.closest('[data-nrclose]'):null;
     if(c){ closeNewRound(); return; }
-    /* 두 길은 글자부(<b>·<em>)를 눌러도 그 단추로 잡는다 — 손가락은 글자를 누른다 */
-    var er=e.target.closest?e.target.closest('#btnEraseOnly'):null;
-    if(er){
-      closeNewRound();
-      eraseAllScores();
-      return;
-    }
+    /* 글자부(<b>·<em>)를 눌러도 그 단추로 잡는다 — 손가락은 글자를 누른다 */
     var fr=e.target.closest?e.target.closest('#btnFreshRound'):null;
     if(fr){
       closeNewRound();
@@ -5333,7 +5422,9 @@ window.__ps={
   padKey:padKey,
   eraseHole:eraseHole,
   roundStats:roundScoreStats,
-  eraseAllScores:eraseAllScores,
+  eraseCourse:eraseCourse,
+  undoEraseCourse:undoEraseCourse,
+  canUndoCourse:canUndoCourse,
   today:todayISO,
   openNewRound:openNewRound,
   closeNewRound:closeNewRound,
@@ -5372,13 +5463,14 @@ window.__ps={
   teamSummary:teamSummaryLine,
   shareTeam:shareTeam,
   shareRound:shareRoundNow,
-  openSaved:openSavedShare,
-  closeSaved:closeSavedShare,
-  savedShare:shareSavedRound,
-  savedFile:saveSavedRound,
-  savedRound:function(){ return savedFor; },
   teamName:function(){ return shareName; },
-  setTeamName:setSavedTeamName,
+  setTeamName:writeTeamName,
+  /* v1.13 — 「이미지로 저장」 시트(기기에 저장 · 카톡으로 공유) */
+  openPng:openPngSheet,
+  closePng:closePngSheet,
+  pngSheetOpen:function(){ return !!$('pngSheet')&&!$('pngSheet').hidden; },
+  pngSave:savePngNow,
+  pngShare:sharePng,
   entry:function(){ return entry; },
   curHole:function(){ return curHole; },
   savePng:savePng,
