@@ -344,10 +344,10 @@ table.vt tbody td{border-top:1px solid var(--line)}
 .b-bogey{color:var(--over)}
 .b-double,.b-triple{color:var(--red)}
 
-/* ---------- 스코어표 아래 동작 단추 (v1.12 — 다섯 개) ----------
+/* ---------- 스코어표 아래 동작 단추 (v1.15 — 다섯 개) ----------
    360px 폭에서도 두 칸씩 가지런히 놓이게 2열 격자를 쓴다.
-   1행 백업 저장 · 이미지로 저장 / 2행 카톡으로 공유 · 파일 불러오기 /
-   3행 「새 라운드」가 한 줄을 다 쓴다 (타수 지우기·새 판 시작은 그 안에서 고른다). */
+   1행 「새 라운드」가 한 줄을 다 쓰고(맨 윗줄), 2행 백업 저장 · 이미지로 저장 /
+   3행 카톡으로 공유 · 파일 불러오기 (v1.15 — 새 라운드를 백업 저장 위로 올렸다). */
 .acts{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:12px 0 4px}
 .acts .act{
   display:flex;align-items:center;justify-content:center;gap:5px;
@@ -913,18 +913,19 @@ table.vt tbody td{border-top:1px solid var(--line)}
     <div id="cardSummary"></div>
     <div class="card">
       <div id="cardBlocks"></div>
-      <!-- v1.13 — 스코어표 아래 동작 단추는 그대로 다섯 개다.
-           1행: 백업 저장 | 이미지로 저장, 2행: 카톡으로 공유 | 파일 불러오기, 3행: 새 라운드(한 줄).
+      <!-- v1.15 — 스코어표 아래 동작 단추는 그대로 다섯 개다.
+           1행: 새 라운드(한 줄), 2행: 백업 저장 | 이미지로 저장, 3행: 카톡으로 공유 | 파일 불러오기.
+           「새 라운드」를 「백업 저장」 위(맨 윗줄)로 올렸다.
            파일은 백업·내보내기·공유 모두 같은 .txt 한 가지로 오간다.
            · 「백업 저장」은 누르면 바로 끝난다(앱 기록 + APK 폴더 .txt) — 저장 직후 뜨던 시트는 v1.13에서 없앴다.
              라운드 .txt 를 카톡으로 보내는 길은 아래 「카톡으로 공유」 하나뿐이다.
            · 「이미지로 저장」은 시트를 열어 스코어표 PNG 를 미리 보여 주고 「기기에 저장」·「카톡으로 공유」로 나뉜다. -->
       <div class="acts" id="cardActs">
+        <button class="act wide" id="btnNewRound" data-act="new" type="button" aria-label="새 라운드 시작">새 라운드</button>
         <button class="act p" id="btnSaveRound" data-act="backup" type="button" aria-label="이 라운드를 백업으로 저장">백업 저장</button>
         <button class="act" id="btnPng" data-act="png" type="button" aria-label="스코어표를 이미지로 저장">이미지로 저장</button>
         <button class="act" id="btnKakaoShare" data-act="kakao" type="button" aria-label="이 라운드를 카톡으로 공유">카톡으로 공유</button>
         <button class="act" id="btnFileLoad" data-act="load" type="button" aria-label="스코어표 파일 불러오기">파일 불러오기</button>
-        <button class="act wide" id="btnNewRound" data-act="new" type="button" aria-label="새 라운드 시작">새 라운드</button>
       </div>
       <div class="acthint" id="cardActHint">백업은 .txt 한 가지 파일로 무한대로 쌓여요 · 기록 탭에서 눌러 불러옵니다</div>
       <input type="file" id="scoreFile" accept=".json,.txt,application/json,text/plain" hidden>
@@ -5273,7 +5274,7 @@ function bind(){
     try{ e.target.value=''; }catch(err){}
   });
 
-  /* 스코어표 아래 동작 단추 (v1.13 — 다섯 개) */
+  /* 스코어표 아래 동작 단추 (v1.15 — 다섯 개, 맨 윗줄이 「새 라운드」) */
   $('btnPng').addEventListener('click',function(){ openPngSheet(round); });
   $('btnSaveRound').addEventListener('click',saveRound);
   $('btnKakaoShare').addEventListener('click',function(){ shareRoundNow(round); });
